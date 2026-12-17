@@ -1,4 +1,8 @@
-# Brand
+# brand
+
+## Description
+
+Use this skill for any UI work. It holds the Accountable brand guidelines (fonts, colors, surfaces, tone) to follow when designing or building interfaces.
 
 ## Fonts
 
