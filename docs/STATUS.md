@@ -23,4 +23,4 @@ Stage 2 — Design complete ("Choose the look"):
   - dashboard-v3-cardstack.html + .png (card stack layout)
 - Brand skill applied: Instrument Sans/Serif/Mono fonts; Sea Green #06D6A0, Marigold #FFC145, Coral #F78C6B for side-by-side accents; Cerulean fourth, Raspberry fifth; light mode #F0F4F5 background, white rounded borderless cards, Midnight ink; USD currency; no exclamation marks/jargon.
 
-Stage 3 — not started: implementation (backend FastAPI + SQLite API, frontend React + Vite).
+Stage 3 — planning complete (docs/plan.md): four sections — Files that change, Order of work (8 phases), Risks, Proof (pytest + Vitest + Playwright). No code written yet; awaiting go-ahead to enter Phase 1.
