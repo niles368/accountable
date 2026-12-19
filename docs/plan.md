@@ -41,11 +41,19 @@
 ### Phase 1 — 後端骨架與資料層（不寫業務邏輯，只跑得起 API）
 
 1. 重建 `pyproject.toml`（FastAPI、uvicorn、SQLAlchemy、hatchling）、`uv.lock`。
-2. 寫 `backend/app/database.py`：`get_database_url()`、`create_db_engine()`、`DEFAULT_DB_PATH`（`data/accountable.db`）。
+2. 寫 `backend/app/database.py`：`get_database_url()`、`create_db_engine()`、`DEFAULT_DB_PATH`（`data/accountable.db`，源碼樹外）。
+   - `DEFAULT_DB_PATH` 依作業系統解析：Mac/Linux 為 `./data/accountable.db`；Windows 同樣用相對路徑，避免絕對路徑硬編碼。
+   - 啟動時若 `data/` 目錄不存在則自動建立；資料庫檔若不存在則由 SQLAlchemy 建立表格，**不會**在每次重啟時重建或重設。
+   - 僅 `npm run seed`（呼叫 `POST /api/seed` 或 CLI）會刪除全部資料並重新插入樣本資料。
+   - 這就是 FR-5「變更持久化（重整與重啟後仍在）」的後端機制；Phase 5 與 Phase 7 會以實際重整頁面與重新啟動應用來驗證行為。
 3. 寫 `backend/app/schema.py`：五張 SQLAlchemy Core 表與關聯（刪除時 `ON DELETE SET NULL`）、`STAGES`、`STATUSES`、`ACTIVITY_TYPES`、`STAGE_DEFAULT_PROBABILITY`。
 4. 寫 `backend/app/main.py`：FastApp 應用，啟動時依 metadata 建立資料表（若不存在，不重設）。
 5. 實作全部 CRUD 端點（`GET/POST/PATCH/DELETE` 於 organizations、contacts、deals、activities；`GET /api/activities` 時間線）。
-6. 根 `package.json` 加入 `npm run dev`（uvicorn + vite 並行）、`npm run seed`（呼叫 backend seed）、`npm test`（前後端測試）。
+6. 根 `package.json` 加入腳本（NF-5：單一文件命令、離線使用、跨平台）：
+   - `npm run dev`：並行啟動 uvicorn（後端）與 vite dev server（前端），終端印出後端 URL，**不自動開啟瀏覽器**；兩者皆本地運行，不呼叫任何外部網路服務。
+   - `npm run seed`：呼叫後端 `POST /api/seed`（或直接執行後端 CLI），將資料庫重設回樣本資料。
+   - `npm test`：依序執行 pytest（後端）、Vitest（前端）、Playwright（e2e，自行啟動應用並使用獨立資料庫）；任何失敗皆導致非零退出。
+   - 所有腳本在 Mac、Linux、Windows 上皆能以同一份設定執行，不依賴平台特定路徑。
 
 **驗收：** `uv run uvicorn` 啟動後，`GET /api/organizations` 等端點回傳空陣列，無 500 錯誤；資料庫檔建立於 `data/accountable.db`。
 
@@ -74,7 +82,8 @@
 1. 建立 `frontend/`（Vite + React + TypeScript、React Router）。
 2. 套用 brand skill：Instrument Sans / Instrument Serif / JetBrains Mono；色板（Sea Green、Marigold、Coral、Cerulean、Raspberry、Midnight、#F0F4F5 背景）；白色圓角無邊框卡片。
 3. 共用元件：DataTable（搜尋、可排序標題、新增按鈕、每列編輯/刪除）、ConfirmDeleteDialog（列出受影響關聯記錄）、ActivityTimeline（最新優先、含階段變更項目）、ActivityForm、貨幣格式化器（USD）。
-4. 路由：`/` Dashboard、`/organizations`、`/organizations/:id`、`/contacts`、`/contacts/:id`、`/deals`、`/deals/:id`、`/pipeline`。
+4. API 客戶端：所有前端資料讀寫僅透過 `http://localhost:<PORT>/api/*` 的 JSON 端點；前端不直接讀取 SQLite、不維護任何與後端分離的本地資料庫、不放入與後端不同步的 mock 資料（NF-3）。
+5. 路由：`/` Dashboard、`/organizations`、`/organizations/:id`、`/contacts`、`/contacts/:id`、`/deals`、`/deals/:id`、`/pipeline`。
 
 **驗收：** 前端啟動後可在瀏覽器開啟各頁面，無控制台錯誤，樣式符合 brand。
 
@@ -108,12 +117,13 @@
 
 ### Phase 8 — 整合驗證（repo 根命令）
 
-1. `npm run dev`：後端與前端並行啟動，終端印出網址，**不自動開啟瀏覽器**。
-2. `npm test`：全部測試（pytest + Vitest + Playwright），失敗則非零退出。
-3. `npm run seed`：資料庫重設回樣本資料。
-4. 跨平台：Mac、Linux、Windows 均能用同一文件運作。
+1. `npm run dev`：後端與前端並行啟動，終端印出後端 URL，**不自動開啟瀏覽器**；兩者皆在本地運行，不呼叫任何外部網路服務（NF-5）。
+2. `npm test`：全部測試（pytest + Vitest + Playwright），任何失敗皆導致非零退出（NF-6）。
+3. `npm run seed`：資料庫重設回樣本資料（FR-6）。
+4. 跨平台與離線：在 Mac、Linux、Windows 上皆能以同一份設定執行 `npm run dev` / `npm test` / `npm run seed`，且不依賴網路連線（NF-5）。
+5. 前端僅消費後端 JSON API：瀏覽器開發人員工具確認前端所有資料讀寫皆走 `http://localhost:<PORT>/api/*`，無直接 SQLite 存取、無與後端分離的本地資料庫、無未同步的 mock 資料（NF-3）。
 
-**驗收：** 三個 npm 指令皆可在 repo 根執行，成功。
+**驗收：** 三個 npm 指令皆可在 repo 根執行並成功；跨平台與離線行為符合預期；前端 API 呼叫僅指向後端 `/api/*`。
 
 ---
 
@@ -171,7 +181,7 @@
 | FR-2 | 每張表單：搜尋、可排序標題、新增、編輯、刪除 | Phase 4（DataTable 元件） | Phase 5（列表頁實作） | 完整 | |
 | FR-3 | 搜尋比對名稱；聯絡人另外比對 email | Phase 5（列表頁搜尋） | — | 完整 | |
 | FR-4 | 刪除確認並列出受影響記錄；解除關聯而非 cascade/block | Phase 2（DELETE 端點 + SET NULL） | Phase 5（ConfirmDeleteDialog 顯示 affected） | 完整 | |
-| FR-5 | 變更持久化（重整與重啟後仍在） | Phase 1（資料庫檔位於 `data/accountable.db`，不重設） | Phase 5（行為驗證）、Phase 7（E2E 驗證） | 部分 | Phase 1 建立持久化機制，「重整後資料仍在」的行為驗證留到 Phase 5 與 Phase 7 |
+| FR-5 | 變更持久化（重整與重啟後仍在） | Phase 1（資料庫檔位於 `data/accountable.db`，不重設；`data/` 目錄啟動時自動建立；僅 `npm run seed` 重設） | Phase 5（行為驗證）、Phase 7（E2E 驗證） | 完整 | Phase 1 建立持久化機制；Phase 5 重整頁面、Phase 7 重新啟動應用皆以實際行為驗證資料不遺失 |
 | FR-6 | `npm run seed` 重設為樣本資料 | Phase 2（`seed.py` 與 `POST /api/seed`） | Phase 8（驗證 `npm run seed`） | 完整 | |
 | FR-7 | Organization 欄位；多對多聯絡人與商機 | Phase 1（`schema.py` organizations 表） | Phase 5（組織詳情頁顯示關聯） | 完整 | |
 | FR-8 | Contact 欄位 + 依 status 篩選 | Phase 1（`schema.py` contacts 表） | Phase 5（contacts 列表 status 篩選） | 完整 | |
@@ -185,18 +195,18 @@
 | FR-16 | 記錄詳情頁顯示關聯記錄 | Phase 5（詳情頁） | — | 完整 | |
 | NF-1 | 技術棧：React+TS+Vite / FastAPI+Python 3.12+uv / `pyproject.toml` + `uv.lock` | Phase 1（後端 + `pyproject.toml`） | Phase 4（前端建立） | 完整 | |
 | NF-2 | SQLite + SQLAlchemy Core，無原始 SQL；新資料庫時 seeding | Phase 1（`schema.py` + 啟動時建表） | Phase 2（`seed.py`） | 完整 | |
-| NF-3 | 前端僅消費後端 JSON API | Phase 4 / Phase 5（前端實作） | — | 間接 | 架構約定，於 Phase 4/5 前端開發時主動遵守，無專屬階段 |
+| NF-3 | 前端僅消費後端 JSON API | Phase 4（API 客戶端元件） | Phase 5（前端實作） | 完整 | Phase 4 建立 API 客戶端規則：所有資料讀寫僅透過 `http://localhost:<PORT>/api/*`，無直接 SQLite 存取、無與後端分離的本地資料庫、無未同步的 mock 資料；Phase 5 前端實作時主動遵守 |
 | NF-4 | `npm run dev` / `npm test` / `npm run seed`，跨平台 | Phase 1（根 `package.json` 腳本） | Phase 8（整合驗證） | 完整 | |
-| NF-5 | 本地運行、單一文件命令、無需網路 | Phase 1（本地單一 SQLite 架構） | Phase 8（驗證「一個命令啟動」） | 部分 | Phase 8 才會真正確認 `npm run dev` 能在 Mac/Linux/Windows 上一個命令跑起來 |
+| NF-5 | 本地運行、單一文件命令、無需網路 | Phase 1（根 `package.json` 腳本；本地單一 SQLite 架構） | Phase 8（跨平台與離線驗證） | 完整 | `npm run dev` 並行啟動 uvicorn + vite，終端印出 URL，不自動開啟瀏覽器，不呼叫外部網路服務；`npm test` / `npm run seed` 同樣單一命令；Phase 8 在 Mac/Linux/Windows 驗證三指令皆能執行 |
 | NF-6 | Vitest / pytest / Playwright；e2e 自行啟動應用、獨立資料庫 | Phase 3（pytest） | Phase 6（Vitest）、Phase 7（Playwright） | 完整 | |
 | NF-7 | 僅淺色模式、筆電 / 桌機、品牌優先 | Phase 4（brand primitives） | Phase 5（頁面套用品牌） | 完整 | |
 
 ### 覆蓋結果
 
-- 23 個 Spec ID 全部都有對應的實作階段，沒有完全落空。
-- 三個 Spec ID 的覆蓋狀態需特別留意：
-  - **FR-5**：Phase 1 只建立「資料庫檔不會被重設」的機制，「重整後資料仍在」的行為驗證落在 Phase 5 與 Phase 7。
-  - **NF-3**：開發紀律約定，沒有專屬階段，須在 Phase 4/5 前端實作時主動遵守。
-  - **NF-5**：Phase 8 的整合驗證才會真正確認 `npm run dev` 一個命令在三個平台上都能啟動。
+- 23 個 Spec ID 全部都有對應的實作階段，且覆蓋狀態均為「完整」，沒有完全落空，也沒有需特別留意的「部分」或「間接」項目。
+- FR-5、NF-3、NF-5 已在各自階段補寫完整設計：
+  - **FR-5**：Phase 1 建立 `data/accountable.db` 持久化機制（啟動時不重設，僅 `npm run seed` 重設）；Phase 5 重整頁面、Phase 7 重新啟動應用以實際行為驗證。
+  - **NF-3**：Phase 4 建立 API 客戶端規則，前端所有資料讀寫僅透過 `http://localhost:<PORT>/api/*`；Phase 5 前端實作時主動遵守。
+  - **NF-5**：Phase 1 根 `package.json` 定義 `npm run dev` / `npm test` / `npm run seed`；Phase 8 在 Mac/Linux/Windows 驗證三指令皆能執行，且不依賴網路。
 
 **下一步：** 使用者確認此 `docs/plan.md`（含附錄追溯表）後，再進入 Phase 1 撰寫程式碼。
