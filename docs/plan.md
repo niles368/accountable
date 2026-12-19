@@ -161,4 +161,42 @@
 
 ---
 
-**下一步：** 使用者確認此 `docs/plan.md` 後，再進入 Phase 1 撰寫程式碼。
+## 附錄：Spec ID 與實作階段對照表（追溯矩陣）
+
+下表將 `docs/spec.md` 的全部 23 個 Spec ID（FR-1…FR-16、NF-1…NF-7）對應到 `docs/plan.md` 的 8 個實作階段，供每個階段驗收時對照核對，確保沒有遺漏。
+
+| Spec ID | 簡要說明 | 主要交付階段 | 協同階段 | 覆蓋狀態 | 備註 |
+|---------|----------|--------------|----------|----------|------|
+| FR-1 | 五個區塊：Dashboard、Organizations、Contacts、Deals、Pipeline | Phase 4（路由） | Phase 5（頁面內容） | 完整 | |
+| FR-2 | 每張表單：搜尋、可排序標題、新增、編輯、刪除 | Phase 4（DataTable 元件） | Phase 5（列表頁實作） | 完整 | |
+| FR-3 | 搜尋比對名稱；聯絡人另外比對 email | Phase 5（列表頁搜尋） | — | 完整 | |
+| FR-4 | 刪除確認並列出受影響記錄；解除關聯而非 cascade/block | Phase 2（DELETE 端點 + SET NULL） | Phase 5（ConfirmDeleteDialog 顯示 affected） | 完整 | |
+| FR-5 | 變更持久化（重整與重啟後仍在） | Phase 1（資料庫檔位於 `data/accountable.db`，不重設） | Phase 5（行為驗證）、Phase 7（E2E 驗證） | 部分 | Phase 1 建立持久化機制，「重整後資料仍在」的行為驗證留到 Phase 5 與 Phase 7 |
+| FR-6 | `npm run seed` 重設為樣本資料 | Phase 2（`seed.py` 與 `POST /api/seed`） | Phase 8（驗證 `npm run seed`） | 完整 | |
+| FR-7 | Organization 欄位；多對多聯絡人與商機 | Phase 1（`schema.py` organizations 表） | Phase 5（組織詳情頁顯示關聯） | 完整 | |
+| FR-8 | Contact 欄位 + 依 status 篩選 | Phase 1（`schema.py` contacts 表） | Phase 5（contacts 列表 status 篩選） | 完整 | |
+| FR-9 | Deal 欄位：name / 組織 / 主要聯絡人 / stage / value / probability / close date | Phase 1（`schema.py` deals 表） | — | 完整 | |
+| FR-10 | 階段預設機率；手設機率在下次階段變更前保留 | Phase 2（`PATCH /api/deals/:id` 機率邏輯） | — | 完整 | |
+| FR-11 | Activity 欄位；從聯絡人或商機頁記錄 | Phase 1（`schema.py` activities 表） | Phase 5（ActivityForm / 記錄活動） | 完整 | |
+| FR-12 | 時間線最新優先；階段變更自動條目 | Phase 2（移動階段時自動插入活動記錄） | Phase 5（ActivityTimeline 元件 + 各詳情頁時間線） | 完整 | |
+| FR-13 | Dashboard 顯示即將到期 / 逾期跟進 | Phase 2（`GET /api/dashboard` 含跟進） | Phase 5（Dashboard 跟進區塊） | 完整 | |
+| FR-14 | Pipeline 看板：跨欄改階段、同欄內改順序、放下即停留、欄位 / 看板總額即時更新、遲延突出、欄位內新增 | Phase 2（`POST /api/deals/reorder` + `ord` 持久化） | Phase 5（Pipeline 看板 UI） | 完整 | |
+| FR-15 | Dashboard：折線圖、長條圖、漏斗、KPI、最近活動、跟進 | Phase 2（`GET /api/dashboard` 聚合） | Phase 5（Dashboard 圖表與 UI） | 完整 | |
+| FR-16 | 記錄詳情頁顯示關聯記錄 | Phase 5（詳情頁） | — | 完整 | |
+| NF-1 | 技術棧：React+TS+Vite / FastAPI+Python 3.12+uv / `pyproject.toml` + `uv.lock` | Phase 1（後端 + `pyproject.toml`） | Phase 4（前端建立） | 完整 | |
+| NF-2 | SQLite + SQLAlchemy Core，無原始 SQL；新資料庫時 seeding | Phase 1（`schema.py` + 啟動時建表） | Phase 2（`seed.py`） | 完整 | |
+| NF-3 | 前端僅消費後端 JSON API | Phase 4 / Phase 5（前端實作） | — | 間接 | 架構約定，於 Phase 4/5 前端開發時主動遵守，無專屬階段 |
+| NF-4 | `npm run dev` / `npm test` / `npm run seed`，跨平台 | Phase 1（根 `package.json` 腳本） | Phase 8（整合驗證） | 完整 | |
+| NF-5 | 本地運行、單一文件命令、無需網路 | Phase 1（本地單一 SQLite 架構） | Phase 8（驗證「一個命令啟動」） | 部分 | Phase 8 才會真正確認 `npm run dev` 能在 Mac/Linux/Windows 上一個命令跑起來 |
+| NF-6 | Vitest / pytest / Playwright；e2e 自行啟動應用、獨立資料庫 | Phase 3（pytest） | Phase 6（Vitest）、Phase 7（Playwright） | 完整 | |
+| NF-7 | 僅淺色模式、筆電 / 桌機、品牌優先 | Phase 4（brand primitives） | Phase 5（頁面套用品牌） | 完整 | |
+
+### 覆蓋結果
+
+- 23 個 Spec ID 全部都有對應的實作階段，沒有完全落空。
+- 三個 Spec ID 的覆蓋狀態需特別留意：
+  - **FR-5**：Phase 1 只建立「資料庫檔不會被重設」的機制，「重整後資料仍在」的行為驗證落在 Phase 5 與 Phase 7。
+  - **NF-3**：開發紀律約定，沒有專屬階段，須在 Phase 4/5 前端實作時主動遵守。
+  - **NF-5**：Phase 8 的整合驗證才會真正確認 `npm run dev` 一個命令在三個平台上都能啟動。
+
+**下一步：** 使用者確認此 `docs/plan.md`（含附錄追溯表）後，再進入 Phase 1 撰寫程式碼。
