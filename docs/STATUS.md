@@ -1,26 +1,11 @@
-The project has not yet started.
+Stage 3 — Build: Phases 1–6 complete; Phase 7 files ready (awaiting run); Phase 8 script defined.
 
-- docs/BRAND.md moved into project skill `.claude/skills/brand/SKILL.md` (use for any UI work); docs/BRAND.md deleted and its reference removed from AGENTS.md.
+- docs/STATUS.md: moved into project skill `.claude/skills/brand/SKILL.md`; docs/BRAND.md deleted.
+- Phase 1–3 backend: pyproject.toml + uv.lock; backend/app/{database,schema,main,seed}.py; root package.json; 13 pytest tests all passing (CRUD, search/sort/status filter, stage-move probability + activity entry, deletion disassociation with affected counts, deals reorder persistence, dashboard aggregates). Tests use a throwaway SQLite under tmp_path — never the user's data.
+- Phase 4 frontend: Vite 6 + React 19 + TypeScript + React Router; brand primitives (light mode, #F0F4F5, white cards, Midnight ink, brand accents); src/lib/api.ts single fetch client — all reads/writes via /api/* (NF-3); router with all 8 routes; verified `npm run dev:frontend` HTTP 200 on every route, `tsc --noEmit` clean.
+- Phase 5 pages & interactions: Organizations/Contacts/Deals list pages (search, sortable headings, add/edit/delete, delete confirmation listing affected linked records), Contacts status filter, detail pages with linked records + activity timeline + activity logging form, deal stage move with automatic "Moved from … to …" entry, Pipeline kanban (one column per stage, per-column totals + expected revenue, late deals highlighted, add deal per column, drag between columns changes stage with ord persisted via /api/deals/reorder), Dashboard (KPI strip, recharts line chart revenue won by month, bar chart pipeline by stage, recent activity, upcoming/overdue follow-ups).
+- Phase 6 Vitest: frontend/tests/currency.test.ts (4) + DataTable.test.tsx (3), all passing.
+- Phase 7 Playwright: e2e/crm.spec.ts + playwright.config.ts written (e2e-only SQLite at ./e2e-db, webServer starts uvicorn + vite itself). `npx playwright test` was blocked by the current permission mode (spawning local server + browser) — needs your go-ahead to run.
+- Phase 8: root `npm test` = `uv run pytest backend/tests && cd frontend && npx vitest run && cd .. && npx playwright test`.
 
-Day 2 — complete:
-- Installed `web-design-guidelines` skill → `.claude/skills/web-design-guidelines/` (review UI code for Web Interface Guidelines compliance)
-- Installed `frontend-design` plugin (guidance for distinctive, intentional visual design; typography and aesthetic direction)
-- Skills now available: brand, web-design-guidelines, frontend-design
-
-Intent clarified (recorded in docs/intent.md):
-- Deletion behavior: deleting a record disassociates its linked records (nulls the link) instead of cascading delete or blocking — e.g., deleting an organization sets its contacts' and deals' organization to empty; deleting a contact clears it as the main contact of any deal. The confirmation shows exactly which linked records will be affected; linked records stay, with the link cleared.
-- Default stage probabilities: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
-- Search matches the record's name (contacts also email).
-- `npm run dev` prints the URL in the terminal and does not open a browser automatically.
-
-Spec written (docs/spec.md): requirements, data model, API design, frontend design with brand skill applied, testing strategy, out-of-scope list.
-
-Stage 2 — Design complete ("Choose the look"):
-- docs/spec.md written with requirements, data model, API design, frontend design (brand applied), testing strategy, out-of-scope list.
-- docs/mockups/ created with three dashboard/pipeline mockups + Playwright screenshots:
-  - dashboard-v1-sidebar.html + .png (sidebar layout)
-  - dashboard-v2-topbar.html + .png (topbar layout, fixed class="label" typo)
-  - dashboard-v3-cardstack.html + .png (card stack layout)
-- Brand skill applied: Instrument Sans/Serif/Mono fonts; Sea Green #06D6A0, Marigold #FFC145, Coral #F78C6B for side-by-side accents; Cerulean fourth, Raspberry fifth; light mode #F0F4F5 background, white rounded borderless cards, Midnight ink; USD currency; no exclamation marks/jargon.
-
-Stage 3 — planning complete (docs/plan.md): four sections — Files that change, Order of work (8 phases), Backend package structure & progressive extension points, Risks, Proof (pytest + Vitest + Playwright), plus appendix Spec ID ↔ phase traceability table covering all 23 Spec IDs (FR-1…FR-16, NF-1…NF-7), all marked "完整". FR-5、NF-3、NF-5 設計已補寫完整。No code written yet; awaiting go-ahead to enter Phase 1.
+Left to user: run `npx playwright test` (E2E) and `npm test` (full), then commit (I was told to leave commits to you).
