@@ -23,4 +23,4 @@ Stage 2 — Design complete ("Choose the look"):
   - dashboard-v3-cardstack.html + .png (card stack layout)
 - Brand skill applied: Instrument Sans/Serif/Mono fonts; Sea Green #06D6A0, Marigold #FFC145, Coral #F78C6B for side-by-side accents; Cerulean fourth, Raspberry fifth; light mode #F0F4F5 background, white rounded borderless cards, Midnight ink; USD currency; no exclamation marks/jargon.
 
-Stage 3 — planning complete (docs/plan.md): four sections — Files that change, Order of work (8 phases), Risks, Proof (pytest + Vitest + Playwright), plus appendix Spec ID ↔ phase traceability table covering all 23 Spec IDs (FR-1…FR-16, NF-1…NF-7), all marked "完整". FR-5、NF-3、NF-5 設計已補寫完整。No code written yet; awaiting go-ahead to enter Phase 1.
+Stage 3 — planning complete (docs/plan.md): four sections — Files that change, Order of work (8 phases), Backend package structure & progressive extension points, Risks, Proof (pytest + Vitest + Playwright), plus appendix Spec ID ↔ phase traceability table covering all 23 Spec IDs (FR-1…FR-16, NF-1…NF-7), all marked "完整". FR-5、NF-3、NF-5 設計已補寫完整。No code written yet; awaiting go-ahead to enter Phase 1.

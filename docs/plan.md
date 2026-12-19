@@ -125,6 +125,27 @@
 
 **驗收：** 三個 npm 指令皆可在 repo 根執行並成功；跨平台與離線行為符合預期；前端 API 呼叫僅指向後端 `/api/*`。
 
+## 後端封裝結構與遞進式擴展點
+
+為了避免過度設計，Phase 1–2 後端維持四個模組，不預先建立 `services/`、`repositories/`、`use_cases/` 等抽象層：
+
+```
+backend/app/
+  database.py   # 連線、engine、預設路徑
+  schema.py     # SQLAlchemy Core 表定義
+  main.py       # FastAPI 應用 + 全部 /api/* 端點
+  seed.py       # 種子資料 + POST /api/seed
+```
+
+這四個模組職責分明，不會為了「未來可能用到」而預先建立抽象層。但為了未來擴展，規劃以下**遞進式擴展點**，只在真正需要時才啟動：
+
+| 觸發條件 | 動作 | 目的 |
+|----------|------|------|
+| `main.py` 超過約 200–300 行，或 API 端點超過約 10 個 | 把端點拆到 `backend/app/api/` 子目錄（例如 `api/deals.py`, `api/organizations.py`），`main.py` 僅負責註冊路由 | 避免單一檔案過大，仍不引入複雜抽象 |
+| 業務邏輯變多（階段移動機率、刪除影響計算等） | 新增 `backend/app/core.py` 或 `logic.py` 放純 Python 業務函式，路由只負責呼叫與轉換 Request/Response | 讓業務邏輯可獨立測試，不碰 FastAPI |
+
+原則：只有在上述觸發條件發生時才重構，不為假想的未來過度設計。
+
 ---
 
 ## 3. 風險
