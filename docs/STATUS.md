@@ -12,3 +12,5 @@ Intent clarified (recorded in docs/intent.md):
 - Default stage probabilities: New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100%, Lost 0%.
 - Search matches the record's name (contacts also email).
 - `npm run dev` prints the URL in the terminal and does not open a browser automatically.
+
+Spec written (docs/spec.md): requirements, data model, API design, frontend design with brand skill applied, testing strategy, out-of-scope list.
