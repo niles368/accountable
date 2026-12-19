@@ -14,3 +14,13 @@ Intent clarified (recorded in docs/intent.md):
 - `npm run dev` prints the URL in the terminal and does not open a browser automatically.
 
 Spec written (docs/spec.md): requirements, data model, API design, frontend design with brand skill applied, testing strategy, out-of-scope list.
+
+Stage 2 — Design complete ("Choose the look"):
+- docs/spec.md written with requirements, data model, API design, frontend design (brand applied), testing strategy, out-of-scope list.
+- docs/mockups/ created with three dashboard/pipeline mockups + Playwright screenshots:
+  - dashboard-v1-sidebar.html + .png (sidebar layout)
+  - dashboard-v2-topbar.html + .png (topbar layout, fixed class="label" typo)
+  - dashboard-v3-cardstack.html + .png (card stack layout)
+- Brand skill applied: Instrument Sans/Serif/Mono fonts; Sea Green #06D6A0, Marigold #FFC145, Coral #F78C6B for side-by-side accents; Cerulean fourth, Raspberry fifth; light mode #F0F4F5 background, white rounded borderless cards, Midnight ink; USD currency; no exclamation marks/jargon.
+
+Stage 3 — not started: implementation (backend FastAPI + SQLite API, frontend React + Vite).

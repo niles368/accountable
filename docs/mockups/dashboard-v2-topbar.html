@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accountable · Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F0F4F5;
+  --panel:#FFFFFF;
+  --ink:#073B4C;
+  --ink-dim:#355666;
+  --sea:#06D6A0;
+  --sea-dark:#04A177;
+  --marigold:#FFC145;
+  --marigold-dark:#B47A0E;
+  --coral:#F78C6B;
+  --cerulean:#118AB2;
+  --raspberry:#EF476F;
+  --radius:12px;
+  --shadow:0 1px 3px rgba(7,59,76,0.08), 0 2px 6px rgba(7,59,76,0.06);
+  --font-sans:'Instrument Sans',sans-serif;
+  --font-serif:'Instrument Serif',serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{
+  font-family:var(--font-sans);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;
+  background:var(--panel);box-shadow:var(--shadow);position:sticky;top:0;z-index:20;
+}
+.brand{font-family:var(--font-serif);font-style:italic;font-size:22px;color:var(--sea-dark);letter-spacing:-0.4px}
+.brand .amp{color:var(--coral)}
+.nav{display:flex;gap:26px;font-size:13px;font-weight:600;color:var(--ink-dim);font-family:var(--font-mono)}
+.nav a{color:var(--ink-dim);transition:color .15s}
+.nav a:hover{color:var(--sea-dark)}
+.main{flex:1;padding:40px;overflow-y:auto;max-width:100%}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.section-title{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:16px;letter-spacing:-0.2px}
+.section-title .num{font-family:var(--font-mono);color:var(--sea-dark);margin-right:8px}
+.kpi-strip{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.kpi{
+  background:var(--panel);padding:14px 18px;border-radius:10px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:5px;min-width:150px;
+}
+.kpi .label{font-size:11px;font-weight:700;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.05em}
+.kpi .value{font-size:20px;font-weight:700;color:var(--ink);font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:11px;color:var(--sea-dark);font-weight:600}
+.card-wrap{background:var(--panel);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.charts{display:flex;flex-direction:column;gap:20px}
+.chart{background:var(--panel);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.chart-title{font-size:13px;font-weight:700;color:var(--ink-dim);margin-bottom:16px;text-transform:uppercase;letter-spacing:.05em}
+.pipeline{background:var(--panel);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.pipe-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.pipe-title{font-size:16px;font-weight:700;color:var(--ink)}
+.pipe-sub{font-size:12px;color:var(--ink-dim);font-family:var(--font-mono)}
+.board{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
+.col{display:flex;flex-direction:column;gap:9px;min-width:210px;padding:10px 6px}
+.col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 3px}
+.col-name{font-size:12px;font-weight:700;color:var(--ink)}
+.col-total{font-size:11px;font-family:var(--font-mono);color:var(--ink-dim)}
+.card{
+  background:var(--panel);border-radius:9px;padding:11px 13px;box-shadow:0 1px 2px rgba(7,59,76,0.06);
+  border-left:4px solid;display:flex;flex-direction:column;gap:7px;
+}
+.card.new{border-color:var(--sea)}
+.card.qual{border-color:var(--marigold)}
+.card.prop{border-color:var(--coral)}
+.card.won{border-color:var(--cerulean)}
+.card.lost{border-color:#C9D6DE}
+.card h4{font-size:13px;font-weight:700;color:var(--ink)}
+.card .org{font-size:11px;color:var(--ink-dim);font-family:var(--font-mono)}
+.card .val{font-size:14px;font-weight:700;font-family:var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.card.late{border-color:var(--raspberry)}
+.card.late h4{color:var(--raspberry)}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:9px;text-transform:uppercase;letter-spacing:.05em}
+.badge.new{background:#E8F4F2;color:var(--sea-dark)}
+.badge.qual{background:#FFF4DE;color:var(--marigold-dark)}
+.badge.prop{background:#FDEDE7;color:#B45439}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand">Accountable <span class="amp">·</span> CRM</div>
+  <nav class="nav">
+    <a href="#">Dashboard</a>
+    <a href="#" style="color:var(--sea-dark)">Pipeline</a>
+    <a href="#">Deals</a>
+    <a href="#">Contacts</a>
+    <a href="#">Organizations</a>
+  </nav>
+</header>
+<main class="main">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+    <h1 class="section-title"><span class="num">02</span>Pipeline</h1>
+    <div style="font-size:12px;color:var(--ink-dim);font-family:var(--font-mono)">Board view · Drag a card to change stage</div>
+  </div>
+  <div class="kpi-strip">
+    <div class="kpi"><div class="label">Open deals</div><div class="value">4<span class="mono"> deals</span></div><div class="delta">$95,000 total</div></div>
+    <div class="kpi"><div class="label">Expected revenue</div><div class="value">$47,500</div><div class="delta">Value × probability</div></div>
+    <div class="kpi"><div class="label">Late deals</div><div class="value">1<span class="mono"> deal</span></div><div class="delta" style="color:var(--raspberry)">Past expected close</div></div>
+    <div class="kpi"><div class="label">Won this month</div><div class="value">2<span class="mono"> deals</span></div><div class="delta">$52,000 revenue</div></div>
+  </div>
+  <div class="wrap">
+    <div class="charts">
+      <div class="chart">
+        <div class="chart-title">Funnel — value reaching each stage</div>
+        <svg width="100%" height="260" viewBox="0 0 340 260" role="img" aria-labelledby="funnel-title"><title id="funnel-title">Funnel chart: value reaching each stage</title>
+          <text x="20" y="40" font-family="var(--font-mono)" font-size="12" fill="var(--ink-dim)">New</text>
+          <rect x="60" y="55" width="260" height="40" fill="var(--sea)" opacity="0.9"/>
+          <text x="20" y="120" font-family="var(--font-mono)" font-size="12" fill="var(--ink-dim)">Qualified</text>
+          <rect x="80" y="115" width="220" height="40" fill="var(--marigold)" opacity="0.9"/>
+          <text x="20" y="180" font-family="var(--font-mono)" font-size="12" fill="var(--ink-dim)">Proposal</text>
+          <rect x="120" y="155" width="160" height="40" fill="var(--coral)" opacity="0.9"/>
+          <text x="20" y="220" font-family="var(--font-mono)" font-size="12" fill="var(--ink-dim)">Negotiation</text>
+          <rect x="160" y="195" width="100" height="40" fill="var(--cerulean)" opacity="0.9"/>
+          <text x="290" y="82" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="end">$95k</text>
+          <text x="290" y="142" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="end">$70k</text>
+          <text x="290" y="182" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="end">$40k</text>
+          <text x="290" y="222" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="end">$18k</text>
+        </svg>
+      </div>
+      <div class="chart">
+        <div class="chart-title">Deals won — month by month</div>
+        <svg width="100%" height="260" viewBox="0 0 340 260" role="img" aria-labelledby="won-title"><title id="won-title">Bar chart: deals won month by month</title>
+          <rect x="40" y="150" width="40" height="70" fill="var(--sea)"/><rect x="100" y="110" width="40" height="110" fill="var(--marigold)"/><rect x="160" y="190" width="40" height="30" fill="var(--coral)"/><rect x="220" y="90" width="40" height="130" fill="var(--cerulean)"/><rect x="280" y="130" width="40" height="90" fill="var(--raspberry)"/>
+          <text x="60" y="242" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="middle">Jul</text>
+          <text x="120" y="242" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="middle">Aug</text>
+          <text x="180" y="242" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="middle">Sep</text>
+          <text x="240" y="242" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="middle">Oct</text>
+          <text x="300" y="242" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="middle">Nov</text>
+          <text x="20" y="185" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="end">$10k</text>
+          <text x="20" y="145" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="end">$20k</text>
+          <text x="20" y="105" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="end">$30k</text>
+          <text x="20" y="65" font-family="var(--font-mono)" font-size="11" fill="var(--ink-dim)" text-anchor="end">$40k</text>
+        </svg>
+      </div>
+    </div>
+    <div class="pipeline">
+      <div class="pipe-header">
+        <div><div class="pipe-title">Kanban board</div><div class="pipe-sub">One column per stage</div></div>
+      </div>
+      <div class="board">
+        <div class="col">
+          <div class="col-header"><span class="col-name">New</span><span class="col-total">1 · $12,000</span></div>
+          <div class="card new"><h4>Website redesign</h4><div class="org">Acme Corp</div><div class="val">$12,000</div><span class="badge new">New · 10%</span></div>
+        </div>
+        <div class="col">
+          <div class="col-header"><span class="col-name">Qualified</span><span class="col-total">1 · $25,000</span></div>
+          <div class="card qual"><h4>API integration</h4><div class="org">Globex</div><div class="val">$25,000</div><span class="badge qual">Qualified · 25%</span></div>
+        </div>
+        <div class="col">
+          <div class="col-header"><span class="col-name">Proposal</span><span class="col-total">1 · $40,000</span></div>
+          <div class="card prop"><h4>Data migration</h4><div class="org">Stripe</div><div class="val">$40,000</div><span class="badge prop">Proposal · 50%</span></div>
+        </div>
+        <div class="col">
+          <div class="col-header"><span class="col-name">Negotiation</span><span class="col-total">1 · $18,000</span></div>
+          <div class="card won late"><h4>Support contract</h4><div class="org">Initech</div><div class="val">$18,000</div><span class="badge prop">Negotiation · 75% · Late</span></div>
+        </div>
+        <div class="col">
+          <div class="col-header"><span class="col-name">Won</span><span class="col-total">1 · $30,000</span></div>
+          <div class="card won"><h4>Licensing deal</h4><div class="org">Umbrella</div><div class="val">$30,000</div><span class="badge new">Won · 100%</span></div>
+        </div>
+        <div class="col">
+          <div class="col-header"><span class="col-name">Lost</span><span class="col-total">1 · $8,000</span></div>
+          <div class="card lost"><h4>Legacy cleanup</h4><div class="org">Acme Corp</div><div class="val">$8,000</div><span class="badge prop">Lost · 0%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+</body>
+</html>
