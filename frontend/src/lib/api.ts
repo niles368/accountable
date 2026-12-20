@@ -76,6 +76,17 @@ export interface Deal {
   updated_at: string;
 }
 
+// Input for creating a deal: probability / probability_is_default are optional
+// so the backend applies the target stage's default probability (FR-10).
+export interface DealCreateInput
+  extends Omit<
+    Deal,
+    "id" | "created_at" | "updated_at" | "ord" | "probability" | "probability_is_default"
+  > {
+  probability?: number;
+  probability_is_default?: boolean;
+}
+
 export interface Activity {
   id: number;
   type: "note" | "call" | "email";
@@ -117,7 +128,7 @@ export const api = {
       if (stage) params.set("stage", stage);
       return getJSON<Deal[]>(`/api/deals?${params.toString()}`);
     },
-    create: (body: Omit<Deal, "id" | "created_at" | "updated_at" | "ord">) => postJSON("/api/deals", body),
+    create: (body: DealCreateInput) => postJSON("/api/deals", body),
     get: (id: number) => getJSON<{ deal: Deal; activities: Activity[] }>(`/api/deals/${id}`),
     update: (id: number, body: Partial<Deal>) => patchJSON(`/api/deals/${id}`, body),
     remove: (id: number, confirm?: boolean) => del(`/api/deals/${id}`, confirm),

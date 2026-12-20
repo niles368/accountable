@@ -179,13 +179,35 @@ export function PipelinePage() {
     0
   );
 
-  const handleDrop = async (e: React.DragEvent, stage: string) => {
+  const handleDrop = async (e: React.DragEvent, targetStage: string) => {
     e.preventDefault();
     const dealId = Number(e.dataTransfer.getData("text/plain"));
     const deal = deals.find((d) => d.id === dealId);
-    if (!deal || deal.stage === stage) return;
+    if (!deal) return;
     try {
-      await api.deals.update(dealId, { stage });
+      // Build the post-drop layout per column from current state, moving the dragged
+      // deal into the target column. Persist both stage and ord via /api/deals/reorder
+      // so the order survives a refresh (FR-14).
+      const updatedDeals = deals.map((d) =>
+        d.id === dealId ? { ...d, stage: targetStage } : d
+      );
+      const byStage: Record<string, number[]> = {};
+      for (const s of STAGES) {
+        byStage[s] = updatedDeals
+          .filter((d) => d.stage === s)
+          .sort((a, b) => a.ord - b.ord)
+          .map((d) => d.id);
+      }
+      // The dragged deal lands at the end of the target column (its drop position).
+      if (deal.stage !== targetStage) {
+        byStage[deal.stage] = byStage[deal.stage].filter((id) => id !== dealId);
+      }
+      const targetColumn = byStage[targetStage];
+      const draggedIdx = targetColumn.indexOf(dealId);
+      if (draggedIdx > -1) targetColumn.splice(draggedIdx, 1);
+      targetColumn.push(dealId);
+
+      await api.deals.reorder(byStage);
       await load();
     } catch (err) {
       alert("Could not move deal: " + (err as Error).message);
@@ -197,14 +219,14 @@ export function PipelinePage() {
     if (!form.name.trim()) return;
     setLoading(true);
     try {
+      // Don't send probability: let the backend apply the target stage's default
+      // (New 10% … Won 100% / Lost 0%) per FR-10.
       await api.deals.create({
         name: form.name,
         organization_id: null,
         contact_id: null,
         stage,
         value_cents: form.value_cents,
-        probability: 10,
-        probability_is_default: true,
         expected_close_date: form.expected_close_date || null,
         actual_close_date: null,
       });

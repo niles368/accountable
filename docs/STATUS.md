@@ -23,3 +23,22 @@ Phases 1–6 complete; Phase 7 files ready; Phase 8 script defined.
 - Phase 8: root `npm test` = `uv run pytest backend/tests && cd frontend && npx vitest run && cd .. && npx playwright test`.
 
 Left to user: commit (I was told to leave commits to you).
+
+## Stage 5 — Deploy: 進行中（2026-12-20 開始）
+
+`mvp` 分支相對 `main` 已依 `docs/REVIEW.md` 完成審查（report only，未動任何代碼；未檢查風格）。
+
+三個 pass：
+- **Bugs：** 2 個 Important 已修復（見下文）；其餘無硬傷。
+- **Security：** 無硬編碼密鑰/憑證；參數化查詢無 SQL injection；DELETE 採 confirm-first 與 affected 計數；唯 CORS `allow_origins=["*"]` + `allow_credentials=True` 建議收緊為 localhost:5173（非阻塞）。
+- **Matches spec.md & plan.md：** 23 個 Spec ID 均有對應實作；8 路由完整；CRUD/搜尋/排序/刪除確認/解除關聯/階段移動機率/ord 欄位/reorder 端點/種子/三命令/e2e 獨立資料庫皆符合。
+
+Important findings（已修復，2026-12-20）：
+1. `frontend/src/pages/PipelinePage.tsx` `handleDrop` 現呼叫 `POST /api/deals/reorder`，持久化 stage + ord，並允許同欄位內拖放重排（修復 FR-14 / spec Concern 1）。
+2. `frontend/src/pages/PipelinePage.tsx` `handleSave` 不再傳 `probability` / `probability_is_default`；`frontend/src/lib/api.ts` 新增 `DealCreateInput` 讓這兩欄可選，由後端依目標 stage 套用預設機率（New 10% … Won 100% / Lost 0%）（修復 FR-10 / spec Concern 2）。
+
+驗證：`npx tsc --noEmit` 乾淨；後端 pytest 13/13 全過；前端 vitest 7/7 全過。E2E `npx playwright test` 未在此次執行（需啟動服務器），建議併入 Stage 5 完成。
+
+建議（非阻塞）：補 e2e 測試 reorder persistence、欄位新增機率、`npm run seed` 重設、dashboard 數字（spec Testing §）。
+
+Stage 5 尚無文件化計畫，需先確認「Deploy」對本地單人 MVP 的範圍（交付說明/給使用者的 runbook，或是 productionize）。
