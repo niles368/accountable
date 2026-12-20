@@ -4,11 +4,11 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   reporter: "list",
-  // The web server (uvicorn backend + vite frontend) is started by this script
-  // itself, using an e2e-only SQLite database so the user's data is never touched.
+  // Start backend + frontend for e2e, using an e2e-only SQLite database so the
+  // user's data is never touched. Both servers are started by e2e-start.sh,
+  // which waits for ports 8000 and 5173 to be ready before returning.
   webServer: {
-    command:
-      "bash -c 'export ACCOUNTABLE_DATABASE_URL=./e2e-db/accountable.db; uv run uvicorn backend.app.main:app --port 8000 & cd frontend && npm run dev'",
+    command: "bash e2e-start.sh",
     port: 5173,
     timeout: 120000,
     reuseExistingServer: !process.env.CI,

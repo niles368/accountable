@@ -15,6 +15,7 @@
     "test": "uv run pytest backend/tests && cd frontend && npx vitest run && cd .. && npx playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "concurrently": "^9.1.2"
   },
   "engines": {

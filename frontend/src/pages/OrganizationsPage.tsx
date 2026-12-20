@@ -9,7 +9,7 @@ import { ConfirmDeleteDialog } from "../components/ConfirmDeleteDialog";
 import { Column } from "../components/DataTable";
 
 const columns: Column<Organization>[] = [
-  { key: "name", label: "Name", sortable: true },
+  { key: "name", label: "Name", sortable: true, render: (o) => <Link to={`/organizations/${o.id}`}>{o.name}</Link> },
   { key: "industry", label: "Industry", sortable: true },
   {
     key: "created_at",
@@ -118,20 +118,20 @@ export function OrganizationsPage() {
             <h3 style={{ marginBottom: 12 }}>{editing ? "Edit organization" : "Add organization"}</h3>
           <div className="form-grid">
             <div className="field">
-              <label>Name</label>
-              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <label htmlFor="org-name">Name</label>
+              <input id="org-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div className="field">
-              <label>Website</label>
-              <input placeholder="https://example.com" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
+              <label htmlFor="org-website">Website</label>
+              <input id="org-website" placeholder="https://example.com" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
             </div>
             <div className="field">
-              <label>Industry</label>
-              <input placeholder="e.g. Technology" value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} />
+              <label htmlFor="org-industry">Industry</label>
+              <input id="org-industry" placeholder="e.g. Technology" value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} />
             </div>
             <div className="field" style={{ gridColumn: "span 2" }}>
-              <label>Notes</label>
-              <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+              <label htmlFor="org-notes">Notes</label>
+              <textarea id="org-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
             </div>
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
@@ -262,20 +262,20 @@ export function OrganizationDetailPage() {
             <h3 style={{ marginBottom: 12 }}>Edit organization</h3>
             <div className="form-grid">
               <div className="field">
-                <label>Name</label>
-                <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                <label htmlFor="org-detail-name">Name</label>
+                <input id="org-detail-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </div>
               <div className="field">
-                <label>Website</label>
-                <input placeholder="https://example.com" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
+                <label htmlFor="org-detail-website">Website</label>
+                <input id="org-detail-website" placeholder="https://example.com" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
               </div>
               <div className="field">
-                <label>Industry</label>
-                <input placeholder="e.g. Technology" value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} />
+                <label htmlFor="org-detail-industry">Industry</label>
+                <input id="org-detail-industry" placeholder="e.g. Technology" value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} />
               </div>
               <div className="field" style={{ gridColumn: "span 2" }}>
-                <label>Notes</label>
-                <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+                <label htmlFor="org-detail-notes">Notes</label>
+                <textarea id="org-detail-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
               </div>
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 16 }}>

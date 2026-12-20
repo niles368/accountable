@@ -41,7 +41,7 @@ export function DealsPage() {
   const orgName = (id: number | null) => organizations.find((o) => o.id === id)?.name ?? "";
 
   const columns: Column<Deal>[] = [
-    { key: "name", label: "Name", sortable: true },
+    { key: "name", label: "Name", sortable: true, render: (d) => <Link to={`/deals/${d.id}`}>{d.name}</Link> },
     { key: "stage", label: "Stage", sortable: true, render: (d) => <span className={`badge badge-${d.stage.toLowerCase()}`}>{d.stage}</span> },
     { key: "value_cents", label: "Value (USD)", sortable: true, render: (d) => <span className="money">{formatUSD(d.value_cents)}</span> },
     {
@@ -70,24 +70,24 @@ export function DealsPage() {
     e.preventDefault();
     if (!form.name.trim()) return;
     const stage = form.stage;
-    const probability = form.probability ?? 0;
     setLoading(true);
     try {
-      const payload: Omit<Deal, "id" | "created_at" | "updated_at" | "ord"> = {
+      const basePayload: any = {
         name: form.name,
         organization_id: form.organization_id,
         contact_id: form.contact_id,
         stage,
         value_cents: form.value_cents,
-        probability,
-        probability_is_default: false,
         expected_close_date: form.expected_close_date || null,
         actual_close_date: form.actual_close_date || null,
       };
       if (editing) {
-        await api.deals.update(editing.id, payload);
+        basePayload.probability = form.probability;
+        basePayload.probability_is_default = false;
+        await api.deals.update(editing.id, basePayload);
       } else {
-        await api.deals.create(payload);
+        // 建立時不傳 probability，讓後端套用階段預設機率（FR-10）。
+        await api.deals.create(basePayload);
       }
       setFormOpen(false);
       setEditing(null);
@@ -149,40 +149,40 @@ export function DealsPage() {
               <h3 style={{ marginBottom: 12 }}>{editing ? "Edit deal" : "Add deal"}</h3>
               <div className="form-grid">
                 <div className="field">
-                  <label>Name</label>
-                  <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                  <label htmlFor="deal-name">Name</label>
+                  <input id="deal-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                 </div>
                 <div className="field">
-                  <label>Organization</label>
-                  <select value={String(form.organization_id ?? "")} onChange={(e) => setForm({ ...form, organization_id: e.target.value ? Number(e.target.value) : null })}>
+                  <label htmlFor="deal-organization">Organization</label>
+                  <select id="deal-organization" value={String(form.organization_id ?? "")} onChange={(e) => setForm({ ...form, organization_id: e.target.value ? Number(e.target.value) : null })}>
                     <option value="">None</option>
                     {organizations.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                   </select>
                 </div>
                 <div className="field">
-                  <label>Main contact</label>
-                  <select value={String(form.contact_id ?? "")} onChange={(e) => setForm({ ...form, contact_id: e.target.value ? Number(e.target.value) : null })}>
+                  <label htmlFor="deal-contact">Main contact</label>
+                  <select id="deal-contact" value={String(form.contact_id ?? "")} onChange={(e) => setForm({ ...form, contact_id: e.target.value ? Number(e.target.value) : null })}>
                     <option value="">None</option>
                     {allContacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </div>
                 <div className="field">
-                  <label>Stage</label>
-                  <select value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value as "New" | "Qualified" | "Proposal" | "Negotiation" | "Won" | "Lost" })}>
+                  <label htmlFor="deal-stage">Stage</label>
+                  <select id="deal-stage" value={form.stage} onChange={(e) => setForm({ ...form, stage: e.target.value as "New" | "Qualified" | "Proposal" | "Negotiation" | "Won" | "Lost" })}>
                     {stageOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 </div>
                 <div className="field">
-                  <label>Value (USD)</label>
-                  <input type="number" min="0" value={form.value_cents} onChange={(e) => setForm({ ...form, value_cents: Number(e.target.value) || 0 })} />
+                  <label htmlFor="deal-value">Value (USD)</label>
+                  <input id="deal-value" type="number" min="0" value={form.value_cents} onChange={(e) => setForm({ ...form, value_cents: Number(e.target.value) || 0 })} />
                 </div>
                 <div className="field">
-                  <label>Probability of close (%)</label>
-                  <input type="number" min="0" max="100" value={form.probability} onChange={(e) => setForm({ ...form, probability: Number(e.target.value) || 0 })} />
+                  <label htmlFor="deal-probability">Probability of close (%)</label>
+                  <input id="deal-probability" type="number" min="0" max="100" value={form.probability} onChange={(e) => setForm({ ...form, probability: Number(e.target.value) || 0 })} />
                 </div>
                 <div className="field">
-                  <label>Expected close date</label>
-                  <input type="date" value={form.expected_close_date} onChange={(e) => setForm({ ...form, expected_close_date: e.target.value })} />
+                  <label htmlFor="deal-expected-close">Expected close date</label>
+                  <input id="deal-expected-close" type="date" value={form.expected_close_date} onChange={(e) => setForm({ ...form, expected_close_date: e.target.value })} />
                 </div>
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 16 }}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { formatUSD } from "../lib/currency";
 import {
@@ -41,14 +41,14 @@ export function DashboardPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       setData(await api.dashboard());
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => { load(); }, [load]);
 

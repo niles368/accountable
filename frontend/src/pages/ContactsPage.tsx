@@ -28,7 +28,7 @@ export function ContactsPage() {
   const orgName = (id: number | null) => organizations.find((o) => o.id === id)?.name ?? "";
 
   const columns: Column<Contact>[] = [
-    { key: "name", label: "Name", sortable: true },
+    { key: "name", label: "Name", sortable: true, render: (c) => <Link to={`/contacts/${c.id}`}>{c.name}</Link> },
     { key: "email", label: "Email", sortable: true },
     { key: "status", label: "Status", sortable: true, render: (c) => <span className={`badge badge-${c.status}`}>{c.status}</span> },
     { key: "organization_id", label: "Organization", render: (c) => orgName(c.organization_id) || "—" },

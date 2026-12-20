@@ -9,3 +9,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Commands (repo root)
+
+- `npm run dev` — start backend (uvicorn) + frontend (vite) together; backend URL printed, browser not opened automatically
+- `npm run seed` — reset the database to the sample data
+- `npm test` — run all unit + end-to-end tests (pytest → vitest → playwright); any failure gives a non-zero exit

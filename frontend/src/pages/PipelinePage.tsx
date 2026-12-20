@@ -13,9 +13,25 @@ const isLate = (deal: Deal) =>
   !!deal.expected_close_date &&
   deal.expected_close_date < todayKey();
 
-function DealCard({ deal }: { deal: Deal }) {
+function DealCard({ deal, draggingId, onDragStart, onDragEnd }: { deal: Deal; draggingId: string | null; onDragStart: (e: React.DragEvent, dealId: number) => void; onDragEnd: () => void }) {
   return (
-    <div draggable style={{ background: "#fff", border: "1px solid #d7dde2", borderRadius: 10, padding: 10, marginBottom: 8, cursor: "grab", display: "flex", flexDirection: "column", gap: 6 }}>
+    <div
+      draggable
+      onDragStart={(e) => onDragStart(e, deal.id)}
+      onDragEnd={onDragEnd}
+      style={{
+        background: "#fff",
+        border: "1px solid #d7dde2",
+        borderRadius: 10,
+        padding: 10,
+        marginBottom: 8,
+        cursor: "grab",
+        display: "flex",
+        flexDirection: "column",
+        gap: 6,
+        opacity: draggingId === String(deal.id) ? 0.5 : 1,
+      }}
+    >
       <Link to={`/deals/${deal.id}`} style={{ color: "var(--ink)", fontWeight: 600, textDecoration: "none" }}>
         {deal.name}
       </Link>
@@ -37,7 +53,7 @@ function DealCard({ deal }: { deal: Deal }) {
 }
 
 
-function PipelineColumn({ stage, deals: stageDeals, onDrop, adding, setAdding, form, setForm, handleSave }: {
+function PipelineColumn({ stage, deals: stageDeals, onDrop, adding, setAdding, form, setForm, handleSave, draggingId, onDragStart, onDragEnd }: {
   stage: string;
   deals: Deal[];
   onDrop: (e: React.DragEvent) => void;
@@ -46,6 +62,9 @@ function PipelineColumn({ stage, deals: stageDeals, onDrop, adding, setAdding, f
   form: { name: string; value_cents: number; expected_close_date: string };
   setForm: (v: { name: string; value_cents: number; expected_close_date: string }) => void;
   handleSave: (e: React.FormEvent) => void;
+  draggingId: string | null;
+  onDragStart: (e: React.DragEvent, dealId: number) => void;
+  onDragEnd: () => void;
 }) {
   const { value, expected } = stageDeals.reduce(
     (acc, d) => ({
@@ -71,7 +90,7 @@ function PipelineColumn({ stage, deals: stageDeals, onDrop, adding, setAdding, f
             style={{ minHeight: 300, padding: 8, borderRadius: 12 }}
           >
             {stageDeals.map((deal) => (
-              <DealCard key={deal.id} deal={deal} />
+              <DealCard key={deal.id} deal={deal} draggingId={draggingId} onDragStart={onDragStart} onDragEnd={onDragEnd} />
             ))}
             {adding && (
               <form onSubmit={handleSave} style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -124,6 +143,7 @@ function PipelineColumn({ stage, deals: stageDeals, onDrop, adding, setAdding, f
 export function PipelinePage() {
   const [deals, setDeals] = useState<Deal[]>([]);
   const [, setLoading] = useState(false);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   const [addingStage, setAddingStage] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", value_cents: 0, expected_close_date: "" });
 
@@ -139,6 +159,13 @@ export function PipelinePage() {
   useEffect(() => { load(); }, [load]);
 
   const dealsByStage = (stage: string) => deals.filter((d) => d.stage === stage).sort((a, b) => a.ord - b.ord);
+
+  const handleDragStart = (e: React.DragEvent, dealId: number) => {
+    e.dataTransfer.setData("text/plain", String(dealId));
+    setDraggingId(String(dealId));
+  };
+
+  const handleDragEnd = () => setDraggingId(null);
 
   const openValue = deals.reduce(
     (s, d) => (d.stage !== "Won" && d.stage !== "Lost" ? s + (d.value_cents || 0) : s),
@@ -213,6 +240,9 @@ export function PipelinePage() {
             form={form}
             setForm={setForm}
             handleSave={(e) => handleSave(e, stage)}
+            draggingId={draggingId}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDragEnd}
           />
         ))}
       </div>
