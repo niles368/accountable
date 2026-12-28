@@ -10,6 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
 - **Described in spec.md:** every behavior in the change is described by spec.md. Code that spec.md doesn't describe is flagged — either add it to spec.md (with the change's intent and plan in `docs/changes/<branch name>/`) or remove it before the change merges.
+- **Matches STANDARDS.md:** the change complies with docs/STANDARDS.md — naming, style, and structural conventions.
 
 ## Important
 

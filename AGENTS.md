@@ -5,6 +5,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 ## Where to find things
 
 - `docs/spec.md`: the product as it stands today — read this first
+- `docs/STANDARDS.md`: coding and documentation standards
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 - `docs/changes/<branch name>/`: intent.md (problem + proposed outcome) and plan.md (implementation plan) for each change. The current change is `docs/changes/mvp/`; only the current change's folder gets read — do not read other change folders.
