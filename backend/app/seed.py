@@ -22,10 +22,8 @@ from sqlalchemy import delete, insert
 from sqlalchemy.engine import Engine
 
 from .schema import (
-    ACTIVITY_TYPES,
     STAGE_DEFAULT_PROBABILITY,
     STAGES,
-    STATUSES,
     activities,
     contacts,
     deals,
@@ -70,43 +68,231 @@ ORGANIZATIONS = [
 
 CONTACTS = [
     # (name, email, phone, job_title, status, organization_name)
-    ("Alex Rivera", "alex@pixelandcode.example", "+1 555-0101", "Product Lead", "lead", "Pixel & Code"),
+    (
+        "Alex Rivera",
+        "alex@pixelandcode.example",
+        "+1 555-0101",
+        "Product Lead",
+        "lead",
+        "Pixel & Code",
+    ),
     ("Sam Chen", "sam@pixelandcode.example", "+1 555-0102", "CTO", "qualified", "Pixel & Code"),
-    ("Jordan Lee", "jordan@studioluna.example", "+1 555-0201", "Creative Director", "customer", "Studio Luna"),
+    (
+        "Jordan Lee",
+        "jordan@studioluna.example",
+        "+1 555-0201",
+        "Creative Director",
+        "customer",
+        "Studio Luna",
+    ),
     ("Taylor Moss", None, "+1 555-0202", "Operations Manager", "lead", "Studio Luna"),
-    ("Casey Nguyen", "casey@harborlaw.example", "+1 555-0301", "Partner", "qualified", "Harbor Law"),
-    ("Riley Park", "riley@meridian.example", "+1 555-0401", "Analyst", "customer", "Meridian Capital"),
-    ("Quinn Avery", "quinn@brightmarket.example", "+1 555-0501", "Marketing Manager", "lead", "Bright Market Co."),
+    (
+        "Casey Nguyen",
+        "casey@harborlaw.example",
+        "+1 555-0301",
+        "Partner",
+        "qualified",
+        "Harbor Law",
+    ),
+    (
+        "Riley Park",
+        "riley@meridian.example",
+        "+1 555-0401",
+        "Analyst",
+        "customer",
+        "Meridian Capital",
+    ),
+    (
+        "Quinn Avery",
+        "quinn@brightmarket.example",
+        "+1 555-0501",
+        "Marketing Manager",
+        "lead",
+        "Bright Market Co.",
+    ),
     ("Jamie Okafor", None, "+1 555-0502", "Founder", "customer", "Bright Market Co."),
 ]
 
 # (name, organization, contact, stage, value_cents, probability, expected_close, actual_close)
 DEALS = [
-    ("Brand identity refresh", "Studio Luna", "Jordan Lee", "Won", 22_000, None, None, "2026-11-12"),
+    (
+        "Brand identity refresh",
+        "Studio Luna",
+        "Jordan Lee",
+        "Won",
+        22_000,
+        None,
+        None,
+        "2026-11-12",
+    ),
     ("E-commerce platform", "Pixel & Code", "Sam Chen", "Won", 68_000, None, None, "2026-10-05"),
-    ("Quarterly reporting template", "Meridian Capital", "Riley Park", "Won", 12_000, None, None, "2026-11-28"),
+    (
+        "Quarterly reporting template",
+        "Meridian Capital",
+        "Riley Park",
+        "Won",
+        12_000,
+        None,
+        None,
+        "2026-11-28",
+    ),
     ("Annual report design", "Studio Luna", "Taylor Moss", "Lost", 8_000, None, None, "2026-11-05"),
-    ("Discovery call follow-up", "Bright Market Co.", "Quinn Avery", "New", 5_000, None, "2027-01-30", None),
+    (
+        "Discovery call follow-up",
+        "Bright Market Co.",
+        "Quinn Avery",
+        "New",
+        5_000,
+        None,
+        "2027-01-30",
+        None,
+    ),
     ("Website audit", "Pixel & Code", "Alex Rivera", "New", 7_000, None, "2027-02-15", None),
-    ("Redesign proposal", "Studio Luna", "Jordan Lee", "Qualified", 18_000, None, "2027-01-15", None),
-    ("Legal document automation", "Harbor Law", "Casey Nguyen", "Qualified", 30_000, None, "2026-12-05", None),
-    ("Enterprise contract", "Meridian Capital", "Riley Park", "Proposal", 45_000, None, "2027-01-20", None),
-    ("Campaign sprint", "Bright Market Co.", "Jamie Okafor", "Proposal", 15_000, None, "2026-12-28", None),
-    ("Support retainer", "Harbor Law", "Casey Nguyen", "Negotiation", 9_000, None, "2026-12-10", None),
-    ("Mobile app prototype", "Pixel & Code", "Sam Chen", "Negotiation", 40_000, None, "2027-01-10", None),
+    (
+        "Redesign proposal",
+        "Studio Luna",
+        "Jordan Lee",
+        "Qualified",
+        18_000,
+        None,
+        "2027-01-15",
+        None,
+    ),
+    (
+        "Legal document automation",
+        "Harbor Law",
+        "Casey Nguyen",
+        "Qualified",
+        30_000,
+        None,
+        "2026-12-05",
+        None,
+    ),
+    (
+        "Enterprise contract",
+        "Meridian Capital",
+        "Riley Park",
+        "Proposal",
+        45_000,
+        None,
+        "2027-01-20",
+        None,
+    ),
+    (
+        "Campaign sprint",
+        "Bright Market Co.",
+        "Jamie Okafor",
+        "Proposal",
+        15_000,
+        None,
+        "2026-12-28",
+        None,
+    ),
+    (
+        "Support retainer",
+        "Harbor Law",
+        "Casey Nguyen",
+        "Negotiation",
+        9_000,
+        None,
+        "2026-12-10",
+        None,
+    ),
+    (
+        "Mobile app prototype",
+        "Pixel & Code",
+        "Sam Chen",
+        "Negotiation",
+        40_000,
+        None,
+        "2027-01-10",
+        None,
+    ),
 ]
 
 # (type, contact_name_or_None, deal_name_or_None, description, happened_at_iso, follow_up_date_offset_days, done)
 ACTIVITIES = [
-    ("note", None, "Brand identity refresh", "Project kicked off; brand guidelines agreed.", "2026-11-15 09:00:00", None, True),
-    ("note", None, "E-commerce platform", "Checkout flow accepted by stakeholders.", "2026-10-04 16:30:00", None, True),
-    ("note", None, "Legal document automation", "Initial discovery call completed.", "2026-12-01 11:00:00", -14, True),
-    ("call", None, "Legal document automation", "Second meeting scheduled with IT lead.", "2026-12-10 14:00:00", -4, False),
-    ("email", None, "Support retainer", "Sent SLA draft for review.", "2026-12-12 10:15:00", 3, False),
-    ("note", None, "Enterprise contract", "Pricing review in progress with procurement.", "2026-12-15 09:45:00", 3, False),
-    ("call", None, "Discovery call follow-up", "Left voicemail; awaiting callback.", "2026-12-18 11:20:00", 3, False),
-    ("note", "Jordan Lee", None, "Quarterly business review; happy with current retainer.", "2026-12-10 16:00:00", 10, False),
-    ("note", None, "Mobile app prototype", "Wireframes shared; feedback due by Friday.", "2026-12-17 13:00:00", None, False),
+    (
+        "note",
+        None,
+        "Brand identity refresh",
+        "Project kicked off; brand guidelines agreed.",
+        "2026-11-15 09:00:00",
+        None,
+        True,
+    ),
+    (
+        "note",
+        None,
+        "E-commerce platform",
+        "Checkout flow accepted by stakeholders.",
+        "2026-10-04 16:30:00",
+        None,
+        True,
+    ),
+    (
+        "note",
+        None,
+        "Legal document automation",
+        "Initial discovery call completed.",
+        "2026-12-01 11:00:00",
+        -14,
+        True,
+    ),
+    (
+        "call",
+        None,
+        "Legal document automation",
+        "Second meeting scheduled with IT lead.",
+        "2026-12-10 14:00:00",
+        -4,
+        False,
+    ),
+    (
+        "email",
+        None,
+        "Support retainer",
+        "Sent SLA draft for review.",
+        "2026-12-12 10:15:00",
+        3,
+        False,
+    ),
+    (
+        "note",
+        None,
+        "Enterprise contract",
+        "Pricing review in progress with procurement.",
+        "2026-12-15 09:45:00",
+        3,
+        False,
+    ),
+    (
+        "call",
+        None,
+        "Discovery call follow-up",
+        "Left voicemail; awaiting callback.",
+        "2026-12-18 11:20:00",
+        3,
+        False,
+    ),
+    (
+        "note",
+        "Jordan Lee",
+        None,
+        "Quarterly business review; happy with current retainer.",
+        "2026-12-10 16:00:00",
+        10,
+        False,
+    ),
+    (
+        "note",
+        None,
+        "Mobile app prototype",
+        "Wireframes shared; feedback due by Friday.",
+        "2026-12-17 13:00:00",
+        None,
+        False,
+    ),
 ]
 
 BASE = datetime(TODAY.year, TODAY.month, TODAY.day, 9, 0, 0)
@@ -135,10 +321,7 @@ def seed(engine: Engine) -> None:
         # Stage default probabilities.
         conn.execute(
             insert(stage_defaults),
-            [
-                {"stage": stage, "probability": STAGE_DEFAULT_PROBABILITY[stage]}
-                for stage in STAGES
-            ],
+            [{"stage": stage, "probability": STAGE_DEFAULT_PROBABILITY[stage]} for stage in STAGES],
         )
 
         # Organizations.
@@ -163,7 +346,16 @@ def seed(engine: Engine) -> None:
         # Deals: one row per stage position so each column of the pipeline board
         # starts with a deterministic order (ord).
         ord_by_stage: dict[str, int] = {stage: 0 for stage in STAGES}
-        for name, org_name, contact_name, stage, value, probability, expected_close, actual_close in DEALS:
+        for (
+            name,
+            org_name,
+            contact_name,
+            stage,
+            value,
+            probability,
+            expected_close,
+            actual_close,
+        ) in DEALS:
             if probability is None:
                 probability = STAGE_DEFAULT_PROBABILITY[stage]
                 probability_is_default = True
@@ -187,11 +379,19 @@ def seed(engine: Engine) -> None:
             ord_by_stage[stage] += 1
 
         # Activities.
-        for type_, contact_name, deal_name, description, happened_at, follow_up_offset, done in ACTIVITIES:
+        for (
+            type_,
+            contact_name,
+            deal_name,
+            description,
+            happened_at,
+            follow_up_offset,
+            done,
+        ) in ACTIVITIES:
             happened = datetime.fromisoformat(happened_at)
             follow_up = None
             if follow_up_offset is not None:
-                follow_up = (TODAY + timedelta(days=follow_up_offset))
+                follow_up = TODAY + timedelta(days=follow_up_offset)
             conn.execute(
                 insert(activities).values(
                     type=type_,

@@ -13,9 +13,14 @@ from fastapi.testclient import TestClient
 
 
 def _create_deal(client: TestClient, stage: str = "New") -> dict:
-    response = client.post("/api/deals", json={
-        "name": "Pipeline deal", "stage": stage, "value_cents": 10_000,
-    })
+    response = client.post(
+        "/api/deals",
+        json={
+            "name": "Pipeline deal",
+            "stage": stage,
+            "value_cents": 10_000,
+        },
+    )
     assert response.status_code == 201
     return response.json()
 
@@ -37,7 +42,7 @@ def test_moving_stages_applies_default_probability(client: TestClient) -> None:
 
 
 def test_hand_set_probability_is_kept_until_stage_changes(client: TestClient) -> None:
-    deal = _create_deal(client, "New")
+    _create_deal(client, "New")
 
     # Hand-setting the probability on the same stage keeps the manual value.
     response = client.patch("/api/deals/1", json={"probability": 42})

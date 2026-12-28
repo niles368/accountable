@@ -10,9 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
 import pytest
+from fastapi.testclient import TestClient
 
 from backend.app.database import create_db_engine
 from backend.app.main import app
@@ -33,6 +32,6 @@ def engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 @pytest.fixture
-def client(engine):  # noqa: ARG001 - engine forces DB setup before the client
+def client(engine):
     with TestClient(app) as test_client:
         yield test_client

@@ -17,3 +17,6 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run dev` — start backend (uvicorn) + frontend (vite) together; backend URL printed, browser not opened automatically
 - `npm run seed` — reset the database to the sample data
 - `npm test` — run all unit + end-to-end tests (pytest → vitest → playwright); any failure gives a non-zero exit
+- `npm run check` — run all static checks (frontend Prettier + ESLint, frontend tsc, backend ruff format + ruff check), gitleaks secret scan, and full tests; fails if any fails
+- `npm run check:quick` — same as `npm run check` but without the end-to-end Playwright tests
+- `npm run format` — auto-fix formatting (frontend Prettier + ESLint --fix, backend ruff format)

@@ -2,7 +2,7 @@
   "name": "accountable",
   "private": true,
   "version": "0.1.0",
-  "description": "Accountable MVP \u2014 local-first sales CRM",
+  "description": "Accountable MVP — local-first sales CRM",
   "workspaces": [
     "frontend"
   ],
@@ -12,11 +12,29 @@
     "dev:frontend": "cd frontend && npm run dev",
     "seed": "uv run python -m backend.app.seed",
     "test:backend": "uv run pytest backend/tests",
-    "test": "uv run pytest backend/tests && cd frontend && npx vitest run && cd .. && npx playwright test"
+    "test": "uv run pytest backend/tests && cd frontend && npx vitest run && cd .. && npx playwright test",
+    "check:frontend": "cd frontend && npx prettier --check . && npx eslint . --ext .ts,.tsx",
+    "check:tsc": "cd frontend && npx tsc --noEmit",
+    "check:backend": "uv run ruff format --check . && uv run ruff check .",
+    "check:gitleaks": "gitleaks detect --source .",
+    "check:quick": "npm run check:frontend && npm run check:tsc && npm run check:backend && npm run check:gitleaks && npm run test:backend && cd frontend && npx vitest run && cd ..",
+    "check": "npm run check:frontend && npm run check:tsc && npm run check:backend && npm run check:gitleaks && npm test",
+    "format:frontend": "cd frontend && npx prettier --write . && npx eslint --fix . --ext .ts,.tsx",
+    "format:backend": "uv run ruff format .",
+    "format": "npm run format:frontend && npm run format:backend"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
-    "concurrently": "^9.1.2"
+    "@testing-library/dom": "^10.4.2",
+    "concurrently": "^9.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.77.0"
   },
   "engines": {
     "node": ">=20",

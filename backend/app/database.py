@@ -13,7 +13,6 @@ so they never touch the user's data.
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
@@ -42,7 +41,7 @@ def _ensure_database_directory(database_url: str) -> None:
         os.makedirs(directory, exist_ok=True)
 
 
-def create_db_engine(database_url: Optional[str] = None) -> Engine:
+def create_db_engine(database_url: str | None = None) -> Engine:
     """Create a SQLAlchemy engine for the Accountable SQLite database.
 
     SQLite foreign keys are enforced on every connection so ``ON DELETE SET

@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from 'react-router-dom';
 
 export function Layout() {
   return (
@@ -9,7 +9,9 @@ export function Layout() {
             Accountable<span className="brand-accent">.</span>
           </a>
           <div className="nav">
-            <NavLink to="/" exact>Dashboard</NavLink>
+            <NavLink to="/" exact>
+              Dashboard
+            </NavLink>
             <NavLink to="/organizations">Organizations</NavLink>
             <NavLink to="/contacts">Contacts</NavLink>
             <NavLink to="/deals">Deals</NavLink>
@@ -35,7 +37,7 @@ function NavLink(props: { to: string; children: React.ReactNode; exact?: boolean
         e.preventDefault();
         navigate(to);
       }}
-      className={`nav ${active ? "active" : ""}`}
+      className={`nav ${active ? 'active' : ''}`}
     >
       {children}
     </a>

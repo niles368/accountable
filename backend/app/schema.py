@@ -43,6 +43,7 @@ def _timestamps() -> tuple:
         Column("updated_at", DateTime, default=func.now(), onupdate=func.now(), nullable=False),
     )
 
+
 organizations = Table(
     "organizations",
     metadata,
@@ -131,14 +132,14 @@ stage_defaults = Table(
 )
 
 __all__ = [
-    "metadata",
-    "organizations",
+    "ACTIVITY_TYPES",
+    "STAGES",
+    "STAGE_DEFAULT_PROBABILITY",
+    "STATUSES",
+    "activities",
     "contacts",
     "deals",
-    "activities",
+    "metadata",
+    "organizations",
     "stage_defaults",
-    "STAGES",
-    "STATUSES",
-    "ACTIVITY_TYPES",
-    "STAGE_DEFAULT_PROBABILITY",
 ]

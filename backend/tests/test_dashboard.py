@@ -23,8 +23,6 @@ def _expected_kpis() -> dict:
 
 
 def test_dashboard_matches_seed_data(client: TestClient) -> None:
-    org_resp = client.post("/api/organizations", json={"name": "Tmp", "industry": "X"})
-    org_id = org_resp.json()["id"]
     _seed(client.app.state.engine)
 
     response = client.get("/api/dashboard")

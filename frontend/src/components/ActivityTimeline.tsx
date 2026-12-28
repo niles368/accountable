@@ -1,7 +1,11 @@
-import { Activity } from "../lib/api";
+import { Activity } from '../lib/api';
 
-const TYPE_LABEL: Record<string, string> = { note: "Note", call: "Call", email: "Email" };
-const TYPE_BADGE: Record<string, string> = { note: "badge-qualified", call: "badge-proposal", email: "badge-negotiation" };
+const TYPE_LABEL: Record<string, string> = { note: 'Note', call: 'Call', email: 'Email' };
+const TYPE_BADGE: Record<string, string> = {
+  note: 'badge-qualified',
+  call: 'badge-proposal',
+  email: 'badge-negotiation',
+};
 
 export function ActivityTimeline({ activities }: { activities: Activity[] }) {
   const ordered = [...activities].sort(
@@ -11,29 +15,66 @@ export function ActivityTimeline({ activities }: { activities: Activity[] }) {
   return (
     <div className="card">
       <div className="card-body">
-        <h2 style={{ fontSize: "1rem", marginBottom: 14, color: "#6b7a82", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+        <h2
+          style={{
+            fontSize: '1rem',
+            marginBottom: 14,
+            color: '#6b7a82',
+            textTransform: 'uppercase',
+            letterSpacing: '0.05em',
+          }}
+        >
           Timeline
         </h2>
         {ordered.length === 0 ? (
-          <p style={{ color: "#6b7a82", fontSize: "0.95rem" }}>No activity yet.</p>
+          <p style={{ color: '#6b7a82', fontSize: '0.95rem' }}>No activity yet.</p>
         ) : (
-          <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {ordered.map((a) => {
               const overdue =
-                a.follow_up_date && !a.done && new Date(a.follow_up_date) < new Date(new Date().setHours(0, 0, 0, 0));
+                a.follow_up_date &&
+                !a.done &&
+                new Date(a.follow_up_date) < new Date(new Date().setHours(0, 0, 0, 0));
               return (
-                <li key={a.id} style={{ borderLeft: "3px solid #eef2f4", paddingLeft: 12, marginBottom: 14, position: "relative" }}>
-                  <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 4 }}>
-                    <span className={`badge ${TYPE_BADGE[a.type] ?? "badge-qualified"}`}>{TYPE_LABEL[a.type]}</span>
-                    <span className="small mono">{new Date(a.happened_at).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
+                <li
+                  key={a.id}
+                  style={{
+                    borderLeft: '3px solid #eef2f4',
+                    paddingLeft: 12,
+                    marginBottom: 14,
+                    position: 'relative',
+                  }}
+                >
+                  <div
+                    style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 4 }}
+                  >
+                    <span className={`badge ${TYPE_BADGE[a.type] ?? 'badge-qualified'}`}>
+                      {TYPE_LABEL[a.type]}
+                    </span>
+                    <span className="small mono">
+                      {new Date(a.happened_at).toLocaleString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </span>
                     {a.follow_up_date && !a.done && (
-                      <span className={`small ${overdue ? "text-raspberry" : ""}`} style={{ fontWeight: 700 }}>
-                        {overdue ? "Overdue follow-up" : `Follow-up ${new Date(a.follow_up_date).toLocaleDateString()}`}
+                      <span
+                        className={`small ${overdue ? 'text-raspberry' : ''}`}
+                        style={{ fontWeight: 700 }}
+                      >
+                        {overdue
+                          ? 'Overdue follow-up'
+                          : `Follow-up ${new Date(a.follow_up_date).toLocaleDateString()}`}
                       </span>
                     )}
-                    {a.done && <span className="small" style={{ color: "#037a52" }}>Done</span>}
+                    {a.done && (
+                      <span className="small" style={{ color: '#037a52' }}>
+                        Done
+                      </span>
+                    )}
                   </div>
-                  <p style={{ margin: 0, color: "#33505a" }}>{a.description}</p>
+                  <p style={{ margin: 0, color: '#33505a' }}>{a.description}</p>
                 </li>
               );
             })}
