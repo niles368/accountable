@@ -28,7 +28,7 @@ pre-commit:
         jobs:
           - name: eslint
             glob: "*.{js,mjs,cjs,jsx,ts,tsx}"
-            run: npx eslint --max-warnings=0 --no-warn-ignored {staged_files}
+            run: npx eslint --config frontend/eslint.config.js --max-warnings=0 --no-warn-ignored {staged_files}
 
           - name: ruff check
             glob: "*.py"
