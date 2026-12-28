@@ -10,6 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md:** the change does what `docs/spec.md` says, with nothing missing and nothing extra.
 - **Not described by spec.md:** any code or behavior that `docs/spec.md` doesn't describe is flagged; it must be added to `docs/spec.md` (or the change aligned with it) before merging.
+- **Matches STANDARDS.md:** the change follows the coding and change standards in `docs/STANDARDS.md`.
 
 ## Important
 

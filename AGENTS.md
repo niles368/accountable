@@ -8,6 +8,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/changes/<branch name>/`: one folder per change (branch). Each folder holds that change's `intent.md` (problem and outcome) and `plan.md` (implementation plan). Only the current change's folder gets read; right now that is `docs/changes/mvp/`.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/STANDARDS.md`: coding and change standards
 
 Update `docs/STATUS.md` when you finish a piece of work
 
