@@ -1,6 +1,6 @@
 # Plan: Accountable MVP — Stage 3 Build
 
-本文為 Stage 3 實作階段的規劃文件，嚴格依據 `docs/intent.md` 與 `docs/spec.md`。四個章節：改動的檔案、工作順序（分階段）、風險、驗證（單元測試與 E2E）。本階段僅寫規劃，**不寫任何程式碼**。
+本文為 Stage 3 實作階段的規劃文件，嚴格依據 `docs/changes/mvp/intent.md` 與 `docs/spec.md`。四個章節：改動的檔案、工作順序（分階段）、風險、驗證（單元測試與 E2E）。本階段僅寫規劃，**不寫任何程式碼**。
 
 ---
 
@@ -30,7 +30,7 @@
 | `docs/STATUS.md` | Stage 3 開始/完成時更新狀態 |
 | `AGENTS.md` | 若新增目錄約定，補充說明（視需要） |
 
-不改動既有 `docs/intent.md`、`docs/spec.md`、`docs/mockups/`。
+不改動既有 `docs/changes/mvp/intent.md`、`docs/spec.md`、`docs/mockups/`。
 
 ---
 
@@ -194,7 +194,7 @@ backend/app/
 
 ## 附錄：Spec ID 與實作階段對照表（追溯矩陣）
 
-下表將 `docs/spec.md` 的全部 23 個 Spec ID（FR-1…FR-16、NF-1…NF-7）對應到 `docs/plan.md` 的 8 個實作階段，供每個階段驗收時對照核對，確保沒有遺漏。
+下表將 `docs/spec.md` 的全部 23 個 Spec ID（FR-1…FR-16、NF-1…NF-7）對應到 `docs/changes/mvp/plan.md` 的 8 個實作階段，供每個階段驗收時對照核對，確保沒有遺漏。
 
 | Spec ID | 簡要說明 | 主要交付階段 | 協同階段 | 覆蓋狀態 | 備註 |
 |---------|----------|--------------|----------|----------|------|
@@ -230,4 +230,4 @@ backend/app/
   - **NF-3**：Phase 4 建立 API 客戶端規則，前端所有資料讀寫僅透過 `http://localhost:<PORT>/api/*`；Phase 5 前端實作時主動遵守。
   - **NF-5**：Phase 1 根 `package.json` 定義 `npm run dev` / `npm test` / `npm run seed`；Phase 8 在 Mac/Linux/Windows 驗證三指令皆能執行，且不依賴網路。
 
-**下一步：** 使用者確認此 `docs/plan.md`（含附錄追溯表）後，再進入 Phase 1 撰寫程式碼。
+**下一步：** 使用者確認此 `docs/changes/mvp/plan.md`（含附錄追溯表）後，再進入 Phase 1 撰寫程式碼。
