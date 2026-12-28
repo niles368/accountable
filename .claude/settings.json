@@ -12,5 +12,32 @@
   },
   "enabledPlugins": {
     "frontend-design@anthropic-plugin-directory": true
-  }
+  },
+  "hooks": {
+      "PreToolUse": [
+        {
+          "matcher": "Edit|MultiEdit|Write|NotebookEdit|Bash|PowerShell",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "node -e \"const d=JSON.parse(require('fs').readFileSync(0,'utf8')); const p=(d.tool_input?.file_path||d.file_path||''); if (p.includes('.env')) { console.error('Editing .env files is blocked'); process.exit(1);  }\"",
+              "onFailure": "block"
+            }
+          ]
+        }
+      ],
+      "Stop": [
+        {
+          "matcher": "",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "npm run check:quick",
+              "statusMessage": "Running npm run check:quick",
+              "onFailure": "block"
+            }
+          ]
+        }
+      ]
+    }
 }

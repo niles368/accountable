@@ -1,0 +1,16 @@
+version: 2
+
+pre-commit:
+  commands:
+    format:
+      run: npx prettier --write frontend/src frontend/tests && uv run ruff format backend
+    lint-frontend:
+      run: cd frontend && npx eslint src tests
+    lint-backend:
+      run: uv run ruff check backend
+    types-frontend:
+      run: cd frontend && npx tsc --noEmit --project tsconfig.json
+    types-backend:
+      run: uv run ty check backend
+    secrets:
+      run: gitleaks detect --source . --no-banner
