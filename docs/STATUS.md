@@ -44,6 +44,10 @@ Left to user: commit (I was told to leave commits to you).
 
 CORS 收緊為 `localhost:5173`；e2e 測試缺口已記錄於 Ideas for later；Deploy 交付物為本地單人 MVP 使用者說明。
 
+### Docs reorganization: 完成（2026-12-28）
+
+`docs/intent.md` 與 `docs/plan.md` 移至 `docs/changes/mvp/`；`docs/spec.md` 重寫為描述目前產品的獨立規範（帶入 intent 的問題陳述，不再以 intent 為權威）；`AGENTS.md` 改為先讀 `spec.md`，每個變更各自置於 `docs/changes/<branch>/` 且只讀目前變更的資料夾；`REVIEW.md` 增加一條：標記 `spec.md` 未描述的程式碼。
+
 ## Ideas for later
 
 - Organizations：搜尋旁已有「+Add organization」，刪除右上角重複按鈕。
