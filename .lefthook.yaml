@@ -14,3 +14,4 @@ pre-commit:
       run: uv run ty check backend
     secrets:
       run: gitleaks detect --source . --no-banner
+      fail: true
