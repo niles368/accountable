@@ -22,6 +22,14 @@ Phases 1–6 complete; Phase 7 files ready; Phase 8 script defined.
 - `npm test` (backend coverage ≥80%, frontend coverage ≥45% configured)
 `npm run check:quick` omits the Playwright e2e tests; `npm run format` fixes formatting (Prettier + ruff format).
 
+## CI: complete
+
+`.github/workflows/ci.yml` — `check` job on every push to any branch:
+1. 安裝 gitleaks 並跑 `gitleaks detect --source . --no-banner`，洩密直接讓 run 失敗（先於其他工具，無 secrets）。
+2. `actions/setup-node@v4`（Node 20） + `astral-sh/setup-uv@v10.4.2`（不鎖 uv 版本，安裝最新 uv），`npm ci`。
+3. 跑 `npm run check`（GitHub runner 已內建 Google Chrome，不另外安裝 Playwright 瀏覽器）。
+4. 失敗時上傳 Playwright 報表（`playwright-report/`、`test-results/`）為 artefact。
+
 
 ## Prior phases
 
