@@ -8,7 +8,6 @@ or sorted is a spreadsheet that lies.
 
 from __future__ import annotations
 
-from datetime import date, datetime
 
 from fastapi.testclient import TestClient
 
@@ -20,12 +19,16 @@ def _post(client: TestClient, path: str, payload: dict):
 
 
 def test_organizations_crud(client: TestClient) -> None:
-    created = _post(client, "/api/organizations", {
-        "name": "Acme Corporation",
-        "website": "https://acme.example",
-        "industry": "Technology",
-        "notes": "First customer.",
-    })
+    created = _post(
+        client,
+        "/api/organizations",
+        {
+            "name": "Acme Corporation",
+            "website": "https://acme.example",
+            "industry": "Technology",
+            "notes": "First customer.",
+        },
+    )
     assert created["id"] == 1
     assert created["name"] == "Acme Corporation"
 
@@ -57,20 +60,40 @@ def test_organizations_crud(client: TestClient) -> None:
 def test_contacts_crud_and_status_filter(client: TestClient) -> None:
     org = _post(client, "/api/organizations", {"name": "Globex", "industry": "Finance"})
 
-    _post(client, "/api/contacts", {
-        "name": "Dana Scully", "email": "dana@globex.example",
-        "phone": "+1 555-0001", "job_title": "Agent", "organization_id": org["id"],
-        "status": "lead",
-    })
-    _post(client, "/api/contacts", {
-        "name": "Fox Mulder", "email": "fox@globex.example",
-        "phone": "+1 555-0002", "job_title": "Agent", "organization_id": org["id"],
-        "status": "qualified",
-    })
-    _post(client, "/api/contacts", {
-        "name": "No Email", "phone": "+1 555-0003",
-        "organization_id": org["id"], "status": "customer",
-    })
+    _post(
+        client,
+        "/api/contacts",
+        {
+            "name": "Dana Scully",
+            "email": "dana@globex.example",
+            "phone": "+1 555-0001",
+            "job_title": "Agent",
+            "organization_id": org["id"],
+            "status": "lead",
+        },
+    )
+    _post(
+        client,
+        "/api/contacts",
+        {
+            "name": "Fox Mulder",
+            "email": "fox@globex.example",
+            "phone": "+1 555-0002",
+            "job_title": "Agent",
+            "organization_id": org["id"],
+            "status": "qualified",
+        },
+    )
+    _post(
+        client,
+        "/api/contacts",
+        {
+            "name": "No Email",
+            "phone": "+1 555-0003",
+            "organization_id": org["id"],
+            "status": "customer",
+        },
+    )
 
     # Search matches name OR email for contacts (FR-3).
     response = client.get("/api/contacts?q=mulder")
@@ -94,65 +117,106 @@ def test_contacts_crud_and_status_filter(client: TestClient) -> None:
 
 def test_deals_crud(client: TestClient) -> None:
     org = _post(client, "/api/organizations", {"name": "Stark", "industry": "Technology"})
-    contact = _post(client, "/api/contacts", {
-        "name": "Tony Stark", "email": "tony@stark.example", "organization_id": org["id"],
-        "status": "customer",
-    })
+    contact = _post(
+        client,
+        "/api/contacts",
+        {
+            "name": "Tony Stark",
+            "email": "tony@stark.example",
+            "organization_id": org["id"],
+            "status": "customer",
+        },
+    )
 
-    created = _post(client, "/api/deals", {
-        "name": "Arc reactor",
-        "organization_id": org["id"],
-        "contact_id": contact["id"],
-        "stage": "New",
-        "value_cents": 1_000_000,
-    })
+    created = _post(
+        client,
+        "/api/deals",
+        {
+            "name": "Arc reactor",
+            "organization_id": org["id"],
+            "contact_id": contact["id"],
+            "stage": "New",
+            "value_cents": 1_000_000,
+        },
+    )
     assert created["probability"] == 10
     assert created["probability_is_default"] is True
     assert created["ord"] == 0
 
     # Sort by value (FR-2 sortable headings).
-    _post(client, "/api/deals", {
-        "name": "Repulsor", "organization_id": org["id"],
-        "stage": "New", "value_cents": 250_000,
-    })
+    _post(
+        client,
+        "/api/deals",
+        {
+            "name": "Repulsor",
+            "organization_id": org["id"],
+            "stage": "New",
+            "value_cents": 250_000,
+        },
+    )
     response = client.get("/api/deals?sort=value&dir=desc")
     values = [d["value_cents"] for d in response.json()]
     assert values == [1_000_000, 250_000]
 
-    response = client.patch("/api/deals/1", json={"stage": "Won", "actual_close_date": "2026-11-12"})
+    response = client.patch(
+        "/api/deals/1", json={"stage": "Won", "actual_close_date": "2026-11-12"}
+    )
     assert response.json()["stage"] == "Won"
     assert response.json()["probability"] == 100
 
 
 def test_activities_crud(client: TestClient) -> None:
     org = _post(client, "/api/organizations", {"name": "Wayne", "industry": "Legal"})
-    contact = _post(client, "/api/contacts", {
-        "name": "Bruce Wayne", "email": "bruce@wayne.example", "organization_id": org["id"],
-        "status": "customer",
-    })
-    deal = _post(client, "/api/deals", {
-        "name": "Batcave renovation", "organization_id": org["id"],
-        "contact_id": contact["id"], "stage": "Proposal", "value_cents": 50_000,
-    })
+    contact = _post(
+        client,
+        "/api/contacts",
+        {
+            "name": "Bruce Wayne",
+            "email": "bruce@wayne.example",
+            "organization_id": org["id"],
+            "status": "customer",
+        },
+    )
+    deal = _post(
+        client,
+        "/api/deals",
+        {
+            "name": "Batcave renovation",
+            "organization_id": org["id"],
+            "contact_id": contact["id"],
+            "stage": "Proposal",
+            "value_cents": 50_000,
+        },
+    )
 
-    created = _post(client, "/api/activities", {
-        "type": "call",
-        "contact_id": contact["id"],
-        "deal_id": deal["id"],
-        "description": "Discussed ceiling height.",
-        "happened_at": "2026-12-18T11:20:00",
-        "follow_up_date": "2026-12-22",
-        "done": False,
-    })
+    created = _post(
+        client,
+        "/api/activities",
+        {
+            "type": "call",
+            "contact_id": contact["id"],
+            "deal_id": deal["id"],
+            "description": "Discussed ceiling height.",
+            "happened_at": "2026-12-18T11:20:00",
+            "follow_up_date": "2026-12-22",
+            "done": False,
+        },
+    )
     assert created["done"] is False
     assert created["follow_up_date"] == "2026-12-22"
 
     # Timeline: newest first (FR-12).
-    _post(client, "/api/activities", {
-        "type": "note", "contact_id": contact["id"], "deal_id": deal["id"],
-        "description": "Earlier note.",
-        "happened_at": "2026-12-01T09:00:00",
-    })
+    _post(
+        client,
+        "/api/activities",
+        {
+            "type": "note",
+            "contact_id": contact["id"],
+            "deal_id": deal["id"],
+            "description": "Earlier note.",
+            "happened_at": "2026-12-01T09:00:00",
+        },
+    )
     response = client.get("/api/activities?deal_id=" + str(deal["id"]))
     assert response.status_code == 200
     bodies = [a["description"] for a in response.json()]

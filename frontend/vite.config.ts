@@ -10,5 +10,16 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    coverage: {
+      enabled: true,
+      reporter: ["text"],
+      include: ["src/**"],
+      threshold: {
+        statements: 45,
+        branches: 45,
+        functions: 45,
+        lines: 45,
+      },
+    },
   },
 });

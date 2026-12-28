@@ -2,7 +2,7 @@
   "name": "accountable",
   "private": true,
   "version": "0.1.0",
-  "description": "Accountable MVP \u2014 local-first sales CRM",
+  "description": "Accountable MVP — local-first sales CRM",
   "workspaces": [
     "frontend"
   ],
@@ -11,11 +11,14 @@
     "dev:backend": "uv run uvicorn backend.app.main:app --reload --port 8000",
     "dev:frontend": "cd frontend && npm run dev",
     "seed": "uv run python -m backend.app.seed",
-    "test:backend": "uv run pytest backend/tests",
-    "test": "uv run pytest backend/tests && cd frontend && npx vitest run && cd .. && npx playwright test"
+    "test": "uv run pytest backend/tests && cd frontend && npx vitest run && cd .. && npx playwright test",
+    "check:quick": "cd frontend && npx prettier --check src tests && npx eslint src tests && npx tsc --noEmit && cd .. && uv run ruff format --check backend && uv run ruff check backend && uv run ty check backend && gitleaks detect --source . --no-banner && uv run pytest backend/tests && cd frontend && npx vitest run && cd ..",
+    "check": "cd frontend && npx prettier --check src tests && npx eslint src tests && npx tsc --noEmit && cd .. && uv run ruff format --check backend && uv run ruff check backend && uv run ty check backend && gitleaks detect --source . --no-banner && uv run pytest backend/tests && cd frontend && npx vitest run && cd .. && npx playwright test",
+    "format": "cd frontend && npx prettier --write src tests && cd .. && uv run ruff format backend"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@vitest/coverage-v8": "^2.1.9",
     "concurrently": "^9.1.2"
   },
   "engines": {

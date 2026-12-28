@@ -22,16 +22,12 @@ from sqlalchemy.engine import Engine
 
 from .database import create_db_engine
 from .schema import (
-    ACTIVITY_TYPES,
     STAGE_DEFAULT_PROBABILITY,
-    STAGES,
-    STATUSES,
     activities,
     contacts,
     deals,
     metadata,
     organizations,
-    stage_defaults,
 )
 
 APP_TITLE = "Accountable"
@@ -125,8 +121,6 @@ class ActivityUpdate(BaseModel):
     done: Optional[bool] = None
 
 
-
-
 # --------------------------------------------------------------------------- #
 # App factory
 # --------------------------------------------------------------------------- #
@@ -188,10 +182,14 @@ def create_organization(payload: OrganizationIn, request: Request):
                 notes=payload.notes,
             )
         )
-        new_id = result.inserted_primary_key[0]
-        row = conn.execute(
-            select(organizations).where(organizations.c.id == new_id)
-        ).mappings().first()
+        pk = result.inserted_primary_key
+        assert pk is not None
+        new_id = pk[0]
+        row = (
+            conn.execute(select(organizations).where(organizations.c.id == new_id))
+            .mappings()
+            .first()
+        )
         return _row_mapping(row)
 
 
@@ -199,17 +197,21 @@ def create_organization(payload: OrganizationIn, request: Request):
 def get_organization(org_id: int, request: Request):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        org = conn.execute(
-            select(organizations).where(organizations.c.id == org_id)
-        ).mappings().first()
+        org = (
+            conn.execute(select(organizations).where(organizations.c.id == org_id))
+            .mappings()
+            .first()
+        )
         if org is None:
             raise HTTPException(status_code=404, detail="Organization not found")
-        contact_rows = conn.execute(
-            select(contacts).where(contacts.c.organization_id == org_id)
-        ).mappings().all()
-        deal_rows = conn.execute(
-            select(deals).where(deals.c.organization_id == org_id)
-        ).mappings().all()
+        contact_rows = (
+            conn.execute(select(contacts).where(contacts.c.organization_id == org_id))
+            .mappings()
+            .all()
+        )
+        deal_rows = (
+            conn.execute(select(deals).where(deals.c.organization_id == org_id)).mappings().all()
+        )
         return {
             "organization": _row_mapping(org),
             "contacts": [_row_mapping(r) for r in contact_rows],
@@ -221,19 +223,21 @@ def get_organization(org_id: int, request: Request):
 def update_organization(org_id: int, payload: OrganizationUpdate, request: Request):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        org = conn.execute(
-            select(organizations).where(organizations.c.id == org_id)
-        ).mappings().first()
+        org = (
+            conn.execute(select(organizations).where(organizations.c.id == org_id))
+            .mappings()
+            .first()
+        )
         if org is None:
             raise HTTPException(status_code=404, detail="Organization not found")
         values = {k: v for k, v in payload.model_dump().items() if v is not None}
         if values:
-            conn.execute(
-                update(organizations).where(organizations.c.id == org_id).values(**values)
-            )
-        row = conn.execute(
-            select(organizations).where(organizations.c.id == org_id)
-        ).mappings().first()
+            conn.execute(update(organizations).where(organizations.c.id == org_id).values(**values))
+        row = (
+            conn.execute(select(organizations).where(organizations.c.id == org_id))
+            .mappings()
+            .first()
+        )
         return _row_mapping(row)
 
 
@@ -241,34 +245,32 @@ def update_organization(org_id: int, payload: OrganizationUpdate, request: Reque
 def delete_organization(org_id: int, request: Request, confirm: bool = False):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        org = conn.execute(
-            select(organizations).where(organizations.c.id == org_id)
-        ).mappings().first()
+        org = (
+            conn.execute(select(organizations).where(organizations.c.id == org_id))
+            .mappings()
+            .first()
+        )
         if org is None:
             raise HTTPException(status_code=404, detail="Organization not found")
         affected = {
             "contacts": conn.execute(
-                select(func.count()).select_from(contacts).where(
-                    contacts.c.organization_id == org_id
-                )
+                select(func.count())
+                .select_from(contacts)
+                .where(contacts.c.organization_id == org_id)
             ).scalar(),
             "deals": conn.execute(
-                select(func.count()).select_from(deals).where(
-                    deals.c.organization_id == org_id
-                )
+                select(func.count()).select_from(deals).where(deals.c.organization_id == org_id)
             ).scalar(),
         }
         if not confirm:
             return {"affected": affected}
         conn.execute(
-            update(contacts).where(contacts.c.organization_id == org_id).values(
-                organization_id=None
-            )
+            update(contacts)
+            .where(contacts.c.organization_id == org_id)
+            .values(organization_id=None)
         )
         conn.execute(
-            update(deals).where(deals.c.organization_id == org_id).values(
-                organization_id=None
-            )
+            update(deals).where(deals.c.organization_id == org_id).values(organization_id=None)
         )
         conn.execute(delete(organizations).where(organizations.c.id == org_id))
         return {"ok": True, "affected": affected}
@@ -291,10 +293,7 @@ def list_contacts(
     with engine.begin() as conn:
         stmt = select(contacts)
         if q:
-            stmt = stmt.where(
-                contacts.c.name.ilike(f"%{q}%")
-                | contacts.c.email.ilike(f"%{q}%")
-            )
+            stmt = stmt.where(contacts.c.name.ilike(f"%{q}%") | contacts.c.email.ilike(f"%{q}%"))
         if status:
             stmt = stmt.where(contacts.c.status == status)
         sort_column = contacts.c.created_at if sort == "created_at" else contacts.c.name
@@ -317,10 +316,10 @@ def create_contact(payload: ContactIn, request: Request):
                 status=payload.status,
             )
         )
-        new_id = result.inserted_primary_key[0]
-        row = conn.execute(
-            select(contacts).where(contacts.c.id == new_id)
-        ).mappings().first()
+        pk = result.inserted_primary_key
+        assert pk is not None
+        new_id = pk[0]
+        row = conn.execute(select(contacts).where(contacts.c.id == new_id)).mappings().first()
         return _row_mapping(row)
 
 
@@ -328,16 +327,20 @@ def create_contact(payload: ContactIn, request: Request):
 def get_contact(contact_id: int, request: Request):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        contact = conn.execute(
-            select(contacts).where(contacts.c.id == contact_id)
-        ).mappings().first()
+        contact = (
+            conn.execute(select(contacts).where(contacts.c.id == contact_id)).mappings().first()
+        )
         if contact is None:
             raise HTTPException(status_code=404, detail="Contact not found")
-        activity_rows = conn.execute(
-            select(activities)
-            .where(activities.c.contact_id == contact_id)
-            .order_by(activities.c.happened_at.desc(), activities.c.id.desc())
-        ).mappings().all()
+        activity_rows = (
+            conn.execute(
+                select(activities)
+                .where(activities.c.contact_id == contact_id)
+                .order_by(activities.c.happened_at.desc(), activities.c.id.desc())
+            )
+            .mappings()
+            .all()
+        )
         return {
             "contact": _row_mapping(contact),
             "activities": [_row_mapping(r) for r in activity_rows],
@@ -348,19 +351,15 @@ def get_contact(contact_id: int, request: Request):
 def update_contact(contact_id: int, payload: ContactUpdate, request: Request):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        contact = conn.execute(
-            select(contacts).where(contacts.c.id == contact_id)
-        ).mappings().first()
+        contact = (
+            conn.execute(select(contacts).where(contacts.c.id == contact_id)).mappings().first()
+        )
         if contact is None:
             raise HTTPException(status_code=404, detail="Contact not found")
         values = {k: v for k, v in payload.model_dump().items() if v is not None}
         if values:
-            conn.execute(
-                update(contacts).where(contacts.c.id == contact_id).values(**values)
-            )
-        row = conn.execute(
-            select(contacts).where(contacts.c.id == contact_id)
-        ).mappings().first()
+            conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**values))
+        row = conn.execute(select(contacts).where(contacts.c.id == contact_id)).mappings().first()
         return _row_mapping(row)
 
 
@@ -368,9 +367,9 @@ def update_contact(contact_id: int, payload: ContactUpdate, request: Request):
 def delete_contact(contact_id: int, request: Request, confirm: bool = False):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        contact = conn.execute(
-            select(contacts).where(contacts.c.id == contact_id)
-        ).mappings().first()
+        contact = (
+            conn.execute(select(contacts).where(contacts.c.id == contact_id)).mappings().first()
+        )
         if contact is None:
             raise HTTPException(status_code=404, detail="Contact not found")
         affected = {
@@ -378,20 +377,16 @@ def delete_contact(contact_id: int, request: Request, confirm: bool = False):
                 select(func.count()).select_from(deals).where(deals.c.contact_id == contact_id)
             ).scalar(),
             "activities": conn.execute(
-                select(func.count()).select_from(activities).where(
-                    activities.c.contact_id == contact_id
-                )
+                select(func.count())
+                .select_from(activities)
+                .where(activities.c.contact_id == contact_id)
             ).scalar(),
         }
         if not confirm:
             return {"affected": affected}
+        conn.execute(update(deals).where(deals.c.contact_id == contact_id).values(contact_id=None))
         conn.execute(
-            update(deals).where(deals.c.contact_id == contact_id).values(contact_id=None)
-        )
-        conn.execute(
-            update(activities).where(activities.c.contact_id == contact_id).values(
-                contact_id=None
-            )
+            update(activities).where(activities.c.contact_id == contact_id).values(contact_id=None)
         )
         conn.execute(delete(contacts).where(contacts.c.id == contact_id))
         return {"ok": True, "affected": affected}
@@ -444,9 +439,7 @@ def create_deal(payload: DealIn, request: Request):
             probability_is_default = False
         if payload.ord is None:
             max_ord = conn.execute(
-                select(func.coalesce(func.max(deals.c.ord), -1)).where(
-                    deals.c.stage == stage
-                )
+                select(func.coalesce(func.max(deals.c.ord), -1)).where(deals.c.stage == stage)
             ).scalar()
             ord_value = (max_ord or -1) + 1
         else:
@@ -465,7 +458,9 @@ def create_deal(payload: DealIn, request: Request):
                 ord=ord_value,
             )
         )
-        new_id = result.inserted_primary_key[0]
+        pk = result.inserted_primary_key
+        assert pk is not None
+        new_id = pk[0]
         row = conn.execute(select(deals).where(deals.c.id == new_id)).mappings().first()
         return _row_mapping(row)
 
@@ -486,16 +481,18 @@ def reorder_deals(body: dict[str, list[int]], request: Request):
 def get_deal(deal_id: int, request: Request):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        deal = conn.execute(
-            select(deals).where(deals.c.id == deal_id)
-        ).mappings().first()
+        deal = conn.execute(select(deals).where(deals.c.id == deal_id)).mappings().first()
         if deal is None:
             raise HTTPException(status_code=404, detail="Deal not found")
-        activity_rows = conn.execute(
-            select(activities)
-            .where(activities.c.deal_id == deal_id)
-            .order_by(activities.c.happened_at.desc(), activities.c.id.desc())
-        ).mappings().all()
+        activity_rows = (
+            conn.execute(
+                select(activities)
+                .where(activities.c.deal_id == deal_id)
+                .order_by(activities.c.happened_at.desc(), activities.c.id.desc())
+            )
+            .mappings()
+            .all()
+        )
         return {
             "deal": _row_mapping(deal),
             "activities": [_row_mapping(r) for r in activity_rows],
@@ -506,9 +503,7 @@ def get_deal(deal_id: int, request: Request):
 def update_deal(deal_id: int, payload: DealUpdate, request: Request):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        deal = conn.execute(
-            select(deals).where(deals.c.id == deal_id)
-        ).mappings().first()
+        deal = conn.execute(select(deals).where(deals.c.id == deal_id)).mappings().first()
         if deal is None:
             raise HTTPException(status_code=404, detail="Deal not found")
 
@@ -538,9 +533,7 @@ def update_deal(deal_id: int, payload: DealUpdate, request: Request):
             values["probability_is_default"] = False
 
         if values:
-            conn.execute(
-                update(deals).where(deals.c.id == deal_id).values(**values)
-            )
+            conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
         row = conn.execute(select(deals).where(deals.c.id == deal_id)).mappings().first()
         return _row_mapping(row)
 
@@ -549,27 +542,19 @@ def update_deal(deal_id: int, payload: DealUpdate, request: Request):
 def delete_deal(deal_id: int, request: Request, confirm: bool = False):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        deal = conn.execute(
-            select(deals).where(deals.c.id == deal_id)
-        ).mappings().first()
+        deal = conn.execute(select(deals).where(deals.c.id == deal_id)).mappings().first()
         if deal is None:
             raise HTTPException(status_code=404, detail="Deal not found")
         affected = {
             "activities": conn.execute(
-                select(func.count()).select_from(activities).where(
-                    activities.c.deal_id == deal_id
-                )
+                select(func.count()).select_from(activities).where(activities.c.deal_id == deal_id)
             ).scalar(),
         }
         if not confirm:
             return {"affected": affected}
-        conn.execute(
-            update(activities).where(activities.c.deal_id == deal_id).values(deal_id=None)
-        )
+        conn.execute(update(activities).where(activities.c.deal_id == deal_id).values(deal_id=None))
         conn.execute(delete(deals).where(deals.c.id == deal_id))
         return {"ok": True, "affected": affected}
-
-
 
 
 @app.get(f"{API_PREFIX}/activities")
@@ -605,10 +590,10 @@ def create_activity(payload: ActivityIn, request: Request):
                 done=payload.done,
             )
         )
-        new_id = result.inserted_primary_key[0]
-        row = conn.execute(
-            select(activities).where(activities.c.id == new_id)
-        ).mappings().first()
+        pk = result.inserted_primary_key
+        assert pk is not None
+        new_id = pk[0]
+        row = conn.execute(select(activities).where(activities.c.id == new_id)).mappings().first()
         return _row_mapping(row)
 
 
@@ -616,19 +601,21 @@ def create_activity(payload: ActivityIn, request: Request):
 def update_activity(activity_id: int, payload: ActivityUpdate, request: Request):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        activity = conn.execute(
-            select(activities).where(activities.c.id == activity_id)
-        ).mappings().first()
+        activity = (
+            conn.execute(select(activities).where(activities.c.id == activity_id))
+            .mappings()
+            .first()
+        )
         if activity is None:
             raise HTTPException(status_code=404, detail="Activity not found")
         values = {k: v for k, v in payload.model_dump().items() if v is not None}
         if values:
-            conn.execute(
-                update(activities).where(activities.c.id == activity_id).values(**values)
-            )
-        row = conn.execute(
-            select(activities).where(activities.c.id == activity_id)
-        ).mappings().first()
+            conn.execute(update(activities).where(activities.c.id == activity_id).values(**values))
+        row = (
+            conn.execute(select(activities).where(activities.c.id == activity_id))
+            .mappings()
+            .first()
+        )
         return _row_mapping(row)
 
 
@@ -636,9 +623,11 @@ def update_activity(activity_id: int, payload: ActivityUpdate, request: Request)
 def delete_activity(activity_id: int, request: Request, confirm: bool = False):
     engine: Engine = engine_of(request)
     with engine.begin() as conn:
-        activity = conn.execute(
-            select(activities).where(activities.c.id == activity_id)
-        ).mappings().first()
+        activity = (
+            conn.execute(select(activities).where(activities.c.id == activity_id))
+            .mappings()
+            .first()
+        )
         if activity is None:
             raise HTTPException(status_code=404, detail="Activity not found")
         if not confirm:
@@ -668,21 +657,27 @@ def get_dashboard(request: Request):
         won_revenue_all = sum(d["value_cents"] or 0 for d in won_deals)
 
         # Funnel: total value of deals per stage (open stages).
-        funnel_rows = conn.execute(
-            select(
-                deals.c.stage,
-                func.coalesce(func.sum(deals.c.value_cents), 0).label("total_value"),
-                func.count(deals.c.id).label("deal_count"),
+        funnel_rows = (
+            conn.execute(
+                select(
+                    deals.c.stage,
+                    func.coalesce(func.sum(deals.c.value_cents), 0).label("total_value"),
+                    func.count(deals.c.id).label("deal_count"),
+                )
+                .group_by(deals.c.stage)
+                .order_by(deals.c.stage)
             )
-            .group_by(deals.c.stage)
-            .order_by(deals.c.stage)
-        ).mappings().all()
+            .mappings()
+            .all()
+        )
         funnel = [
             {
                 "stage": r["stage"],
                 "value_cents": r["total_value"],
                 "deal_count": r["deal_count"],
-                "expected_revenue_cents": r["total_value"] * (STAGE_DEFAULT_PROBABILITY.get(r["stage"], 0)) // 100,
+                "expected_revenue_cents": r["total_value"]
+                * (STAGE_DEFAULT_PROBABILITY.get(r["stage"], 0))
+                // 100,
             }
             for r in funnel_rows
         ]
@@ -700,20 +695,28 @@ def get_dashboard(request: Request):
         ]
 
         # Recent activity: latest activities overall.
-        activity_rows = conn.execute(
-            select(activities)
-            .order_by(activities.c.happened_at.desc(), activities.c.id.desc())
-            .limit(20)
-        ).mappings().all()
+        activity_rows = (
+            conn.execute(
+                select(activities)
+                .order_by(activities.c.happened_at.desc(), activities.c.id.desc())
+                .limit(20)
+            )
+            .mappings()
+            .all()
+        )
         recent_activity = [_row_mapping(r) for r in activity_rows]
 
         # Follow-ups: activities with a follow-up date not yet done.
-        follow_up_rows = conn.execute(
-            select(activities).where(
-                activities.c.follow_up_date.is_not(None),
-                activities.c.done == False,  # noqa: E712
+        follow_up_rows = (
+            conn.execute(
+                select(activities).where(
+                    activities.c.follow_up_date.is_not(None),
+                    activities.c.done == False,  # noqa: E712
+                )
             )
-        ).mappings().all()
+            .mappings()
+            .all()
+        )
         upcoming = []
         overdue = []
         for r in follow_up_rows:

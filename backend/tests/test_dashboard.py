@@ -8,6 +8,7 @@ overstated pipeline or missing follow-ups would mislead them.
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
+from sqlalchemy.engine import Engine
 
 from backend.app.seed import seed as _seed
 
@@ -22,10 +23,8 @@ def _expected_kpis() -> dict:
     }
 
 
-def test_dashboard_matches_seed_data(client: TestClient) -> None:
-    org_resp = client.post("/api/organizations", json={"name": "Tmp", "industry": "X"})
-    org_id = org_resp.json()["id"]
-    _seed(client.app.state.engine)
+def test_dashboard_matches_seed_data(client: TestClient, engine: Engine) -> None:
+    _seed(engine)
 
     response = client.get("/api/dashboard")
     assert response.status_code == 200

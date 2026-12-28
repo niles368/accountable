@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 
 export interface Column<T> {
   key: string;
@@ -35,12 +35,12 @@ export function DataTable<T>({
   onAdd,
   onEdit,
   onDelete,
-  addLabel = "Add",
-  emptyMessage = "No records yet.",
+  addLabel = 'Add',
+  emptyMessage = 'No records yet.',
 }: DataTableProps<T>) {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | number | null>(null);
 
-  const valueOf = (item: T, key: string): unknown => (item as any)[key];
+  const valueOf = (item: T, key: string): unknown => (item as Record<string, unknown>)[key];
 
   const handleDelete = (e: React.MouseEvent, id: string | number) => {
     e.stopPropagation();
@@ -50,7 +50,15 @@ export function DataTable<T>({
   return (
     <div className="card">
       <div className="card-body" style={{ paddingBottom: 16 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            marginBottom: 16,
+            flexWrap: 'wrap',
+          }}
+        >
           <input
             className="search"
             placeholder="Search…"
@@ -65,39 +73,85 @@ export function DataTable<T>({
           <table>
             <thead>
               <tr>
-                {columns.map((col) => (
-                  <th
-                    key={col.key}
-                    onClick={() => col.sortable && onSort(col.key, sortKey === col.key && sortDir === "asc" ? "desc" : "asc")}
-                    style={{ cursor: col.sortable ? "pointer" : "default" }}
-                  >
-                    {col.label}{col.sortable && <span className="sort"> ↕</span>}
-                  </th>
-                ))}
-                <th style={{ width: 220, textAlign: "right" }} />
+                {columns.map((col) => {
+                  const handleSort = () =>
+                    onSort(col.key, sortKey === col.key && sortDir === 'asc' ? 'desc' : 'asc');
+                  return (
+                    <th
+                      key={col.key}
+                      onClick={col.sortable ? handleSort : undefined}
+                      style={{ cursor: col.sortable ? 'pointer' : 'default' }}
+                    >
+                      {col.label}
+                      {col.sortable && <span className="sort"> ↕</span>}
+                    </th>
+                  );
+                })}
+                <th style={{ width: 220, textAlign: 'right' }} />
               </tr>
             </thead>
             <tbody>
               {items.length === 0 ? (
-                <tr><td colSpan={columns.length + 1} style={{ textAlign: "center", color: "#6b7a82", padding: 32 }}>{emptyMessage}</td></tr>
+                <tr>
+                  <td
+                    colSpan={columns.length + 1}
+                    style={{ textAlign: 'center', color: '#6b7a82', padding: 32 }}
+                  >
+                    {emptyMessage}
+                  </td>
+                </tr>
               ) : (
                 items.map((item) => {
                   const id = itemId(item);
                   return (
                     <tr key={String(id)}>
                       {columns.map((col) => (
-                        <td key={col.key}>{col.render ? col.render(item) : String(valueOf(item, col.key) ?? "")}</td>
+                        <td key={col.key}>
+                          {col.render ? col.render(item) : String(valueOf(item, col.key) ?? '')}
+                        </td>
                       ))}
-                      <td style={{ textAlign: "right" }}>
+                      <td style={{ textAlign: 'right' }}>
                         {deleteConfirmId === id ? (
-                          <div style={{ display: "flex", gap: 6 }}>
-                            <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); onDelete(id); }} style={{ padding: "4px 10px" }}>Delete</button>
-                            <button className="btn btn-sm btn-outline" onClick={(e) => { e.stopPropagation(); setDeleteConfirmId(null); }}>Cancel</button>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <button
+                              className="btn btn-sm btn-danger"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete(id);
+                              }}
+                              style={{ padding: '4px 10px' }}
+                            >
+                              Delete
+                            </button>
+                            <button
+                              className="btn btn-sm btn-outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteConfirmId(null);
+                              }}
+                            >
+                              Cancel
+                            </button>
                           </div>
                         ) : (
                           <>
-                            <button className="btn btn-sm btn-outline" onClick={(e) => { e.stopPropagation(); onEdit(id); }} style={{ marginRight: 6, padding: "4px 10px" }}>Edit</button>
-                            <button className="btn btn-sm btn-outline" onClick={(e) => handleDelete(e, id)} style={{ padding: "4px 10px" }}>Delete</button>
+                            <button
+                              className="btn btn-sm btn-outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onEdit(id);
+                              }}
+                              style={{ marginRight: 6, padding: '4px 10px' }}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="btn btn-sm btn-outline"
+                              onClick={(e) => handleDelete(e, id)}
+                              style={{ padding: '4px 10px' }}
+                            >
+                              Delete
+                            </button>
                           </>
                         )}
                       </td>

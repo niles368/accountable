@@ -12,6 +12,17 @@ Phases 1–6 complete; Phase 7 files ready; Phase 8 script defined.
 - E2E uses an independent SQLite database at `./e2e-db`, started by `e2e-start.sh` (uvicorn + vite)
 - AGENTS.md updated with command documentation (`npm run dev` / `npm run seed` / `npm test`)
 
+## Checks: complete
+
+`npm run check` runs the full quality gate and fails if any stage fails:
+- Prettier + ESLint (TS, React Hooks, JSX a11y, max cyclomatic complexity 15) for the frontend
+- `ruff format --check` + `ruff check` + `ty` for the backend
+- `tsc` for the frontend
+- `gitleaks` across the repo (`.env` is git-ignored)
+- `npm test` (backend coverage ≥80%, frontend coverage ≥45% configured)
+`npm run check:quick` omits the Playwright e2e tests; `npm run format` fixes formatting (Prettier + ruff format).
+
+
 ## Prior phases
 
 - docs/STATUS.md: moved into project skill `.claude/skills/brand/SKILL.md`; docs/BRAND.md deleted.

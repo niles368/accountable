@@ -43,6 +43,7 @@ def _timestamps() -> tuple:
         Column("updated_at", DateTime, default=func.now(), onupdate=func.now(), nullable=False),
     )
 
+
 organizations = Table(
     "organizations",
     metadata,

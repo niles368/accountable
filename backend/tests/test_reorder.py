@@ -13,7 +13,9 @@ from fastapi.testclient import TestClient
 def _create_deals(client: TestClient, names: list[str], stage: str = "New") -> list[int]:
     ids = []
     for name in names:
-        response = client.post("/api/deals", json={"name": name, "stage": stage, "value_cents": 1000})
+        response = client.post(
+            "/api/deals", json={"name": name, "stage": stage, "value_cents": 1000}
+        )
         assert response.status_code == 201
         ids.append(response.json()["id"])
     return ids
@@ -33,10 +35,13 @@ def test_reorder_persists_ord_within_stage(client: TestClient) -> None:
     assert [d["name"] for d in response.json()] == ["Third", "First", "Second"]
 
     # Reorder endpoint updates the stage too, so a card can move columns in one call.
-    response = client.post("/api/deals/reorder", json={
-        "New": [ids[0], ids[1]],
-        "Qualified": [ids[2]],
-    })
+    response = client.post(
+        "/api/deals/reorder",
+        json={
+            "New": [ids[0], ids[1]],
+            "Qualified": [ids[2]],
+        },
+    )
     assert response.status_code == 200
 
     new_deals = client.get("/api/deals?stage=Qualified").json()

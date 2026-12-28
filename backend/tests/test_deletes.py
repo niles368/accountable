@@ -12,28 +12,60 @@ from fastapi.testclient import TestClient
 
 
 def _seed_minimum(client: TestClient) -> dict:
-    org = client.post("/api/organizations", json={
-        "name": "Umbrella", "industry": "Pharmaceuticals",
-    }).json()
-    c1 = client.post("/api/contacts", json={
-        "name": "Alice", "email": "alice@umbrella.example",
-        "organization_id": org["id"], "status": "lead",
-    }).json()
-    c2 = client.post("/api/contacts", json={
-        "name": "Bob", "organization_id": org["id"], "status": "qualified",
-    }).json()
-    d1 = client.post("/api/deals", json={
-        "name": "T-virus", "organization_id": org["id"],
-        "contact_id": c1["id"], "stage": "New", "value_cents": 5_000,
-    }).json()
-    d2 = client.post("/api/deals", json={
-        "name": "G-virus", "organization_id": org["id"],
-        "contact_id": c2["id"], "stage": "Qualified", "value_cents": 8_000,
-    }).json()
-    client.post("/api/activities", json={
-        "type": "note", "contact_id": c1["id"], "deal_id": d1["id"],
-        "description": "Initial call.", "happened_at": "2026-12-01T09:00:00",
-    })
+    org = client.post(
+        "/api/organizations",
+        json={
+            "name": "Umbrella",
+            "industry": "Pharmaceuticals",
+        },
+    ).json()
+    c1 = client.post(
+        "/api/contacts",
+        json={
+            "name": "Alice",
+            "email": "alice@umbrella.example",
+            "organization_id": org["id"],
+            "status": "lead",
+        },
+    ).json()
+    c2 = client.post(
+        "/api/contacts",
+        json={
+            "name": "Bob",
+            "organization_id": org["id"],
+            "status": "qualified",
+        },
+    ).json()
+    d1 = client.post(
+        "/api/deals",
+        json={
+            "name": "T-virus",
+            "organization_id": org["id"],
+            "contact_id": c1["id"],
+            "stage": "New",
+            "value_cents": 5_000,
+        },
+    ).json()
+    d2 = client.post(
+        "/api/deals",
+        json={
+            "name": "G-virus",
+            "organization_id": org["id"],
+            "contact_id": c2["id"],
+            "stage": "Qualified",
+            "value_cents": 8_000,
+        },
+    ).json()
+    client.post(
+        "/api/activities",
+        json={
+            "type": "note",
+            "contact_id": c1["id"],
+            "deal_id": d1["id"],
+            "description": "Initial call.",
+            "happened_at": "2026-12-01T09:00:00",
+        },
+    )
     return {"org": org, "contacts": [c1, c2], "deals": [d1, d2]}
 
 

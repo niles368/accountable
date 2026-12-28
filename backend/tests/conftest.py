@@ -11,7 +11,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
 import pytest
 
 from backend.app.database import create_db_engine
