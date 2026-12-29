@@ -1,0 +1,8 @@
+# Accountable gitleaks ignore list.
+#
+# The single entry below is a PRE-EXISTING, clearly fake test key introduced in
+# commit 4aebccc ("Fake key", frontend/src/main.tsx:7). It exists only in git
+# history; the current working tree no longer contains it. It is ignored here
+# so `npm run check` (gitleaks detect) can pass without rewriting history.
+# Do NOT add real secrets to this file.
+4aebcccb7ae6fad40fa626e9f81830b8bddf4ae1:frontend/src/main.tsx:generic-api-key:7
