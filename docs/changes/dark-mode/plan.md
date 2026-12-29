@@ -6,79 +6,74 @@ Add a dark mode to Accountable's frontend with a toggle on every page, across ev
 
 ## Confirmed decisions (from intent.md)
 
-- Theme stored in `localStorage` key `theme` (`light` | `dark`); applied to `<html>` on load; toggle placed in `Layout.tsx` navbar so it appears on every page; light mode is the default and unchanged apart from the toggle.
+- Theme storage: `localStorage` key `theme` (`light` | `dark`); applied to `<html>` on load; toggle placed in `Layout.tsx` navbar so it appears on every page; light mode is the default and unchanged apart from the toggle.
 - Screenshots: Playwright drives the e2e server; dashboard (`/`) and pipeline (`/pipeline`) captured in light and dark (4 PNG total), saved to `docs/changes/dark-mode/`, viewport 1280×800 (desktop).
-- Dark palette: background/surface/text/line use dark-mode tokens; recharts charts and status/stage badges reuse light-mode accent colours directly (only over-strong ones toned down); no second accent palette. `ConfirmDeleteDialog` and messages share the same surface/ink tokens.
+- Dark palette: background/surface/text/line use dark-mode tokens; recharts charts and status/stage badges reuse the light-mode accent colours directly (only over-strong ones toned down); no second accent palette. `ConfirmDeleteDialog` and messages share the same surface/ink tokens.
 
-## Design
+## Files that change
 
-- **Theme hook** (`frontend/src/lib/theme.ts`, new): reads `localStorage` on mount, writes back on toggle, exposes current theme + setter. Applied as `data-theme="light"|"dark"` on `document.documentElement`.
-- **Layout** (`frontend/src/components/Layout.tsx`): mounts theme hydration, renders a `ThemeToggle` button in the navbar (sun/moon label, aria-label). Because Layout wraps `Outlet`, the toggle appears on every page.
-- **CSS tokens** (`frontend/src/index.css`): keep `:root` light mode untouched (guarantees pixel-identical light mode). Add `[data-theme="dark"]` overrides for `--bg`, `--card`, `--ink`, `--ink-soft`, `--muted`, `--line`, `--shadow`, plus badge surfaces and row-hover/table-border colors.
-- **Token migration**: replace scattered inline hex/rgb colors across pages & components with `var(--*)`. No new dependencies.
-- **Charts**: recharts `stroke`/`fill` in `DashboardPage.tsx` and `PipelinePage.tsx` reuse accent colours; in dark mode only over-strong ones are toned down via theme-aware tokens.
-- **Dialogs/messages**: `ConfirmDeleteDialog`, `ActivityForm` overlay, `ActivityTimeline` borders use surface/ink tokens.
+| File                                              | Change                                                                                                                                                                                                                                  |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend/src/index.css`                          | Add `[data-theme="dark"]` token overrides (`--bg`, `--card`, `--ink`, `--ink-soft`, `--muted`, `--line`, `--shadow`, badge surfaces, row-hover/table-border colors). Keep `:root` light mode untouched so light mode is byte-identical. |
+| `frontend/src/lib/theme.ts`                       | New: theme initialization, `localStorage` read/write, toggle setter, expose current theme.                                                                                                                                              |
+| `frontend/src/components/Layout.tsx`              | Hydrate theme on mount, apply `data-theme="light"\|"dark"` to `<html>`, render `ThemeToggle` button in the navbar (sun/moon label, aria-label). Because Layout wraps `Outlet`, the toggle appears on every page.                        |
+| `frontend/src/components/DataTable.tsx`           | Replace inline colors (empty text, hover bg, td border) with `var(--*)` tokens.                                                                                                                                                         |
+| `frontend/src/components/ConfirmDeleteDialog.tsx` | Replace inline colors (muted text, list text) with `var(--*)` tokens.                                                                                                                                                                   |
+| `frontend/src/components/ActivityTimeline.tsx`    | Replace inline colors (heading, empty text, border-left, done color) with `var(--*)` tokens.                                                                                                                                            |
+| `frontend/src/components/ActivityForm.tsx`        | Replace overlay backdrop color with `var(--*)` token.                                                                                                                                                                                   |
+| `frontend/src/pages/DashboardPage.tsx`            | Replace inline colors + recharts `stroke`/`fill` with theme-aware tokens.                                                                                                                                                               |
+| `frontend/src/pages/PipelinePage.tsx`             | Replace DealCard bg/border, column card, add-deal inputs with `var(--*)` tokens.                                                                                                                                                        |
+| `frontend/src/pages/OrganizationsPage.tsx`        | Replace inline colors (muted text, borders) with `var(--*)` tokens.                                                                                                                                                                     |
+| `frontend/src/pages/ContactsPage.tsx`             | Replace inline colors (stage filter select) with `var(--*)` tokens.                                                                                                                                                                     |
+| `frontend/src/pages/DealsPage.tsx`                | Replace inline colors (stage dropdown, headers) with `var(--*)` tokens.                                                                                                                                                                 |
+| `e2e/crm.spec.ts`                                 | Add dark-mode e2e test: toggle works and is remembered after a reload.                                                                                                                                                                  |
+| `docs/changes/dark-mode/*.png`                    | Output: 4 screenshots (dashboard light/dark, pipeline light/dark), 1280×800 desktop.                                                                                                                                                    |
 
-## Affected files
-
-| File                                              | Change                                                                  |
-| ------------------------------------------------- | ----------------------------------------------------------------------- |
-| `frontend/src/index.css`                          | Add `[data-theme="dark"]` token overrides; keep `:root` light untouched |
-| `frontend/src/lib/theme.ts`                       | New: theme init, localStorage persistence, toggle setter                |
-| `frontend/src/components/Layout.tsx`              | Theme hydration on mount + `ThemeToggle` button in navbar               |
-| `frontend/src/components/DataTable.tsx`           | Inline colors (empty text, hover bg, td border) → tokens                |
-| `frontend/src/components/ConfirmDeleteDialog.tsx` | Inline colors (muted text, list text) → tokens                          |
-| `frontend/src/components/ActivityTimeline.tsx`    | Inline colors (heading, empty text, border-left, done color) → tokens   |
-| `frontend/src/components/ActivityForm.tsx`        | Overlay backdrop → token                                                |
-| `frontend/src/pages/DashboardPage.tsx`            | Inline colors + recharts stroke/fill → tokens                           |
-| `frontend/src/pages/PipelinePage.tsx`             | DealCard bg/border, column card, add-deal inputs → tokens               |
-| `frontend/src/pages/OrganizationsPage.tsx`        | Inline colors (muted text, borders) → tokens                            |
-| `frontend/src/pages/ContactsPage.tsx`             | Inline colors (stage filter select) → tokens                            |
-| `frontend/src/pages/DealsPage.tsx`                | Inline colors (stage dropdown, headers) → tokens                        |
-| `e2e/crm.spec.ts`                                 | New dark-mode e2e test (toggle works + remembered after reload)         |
-| `docs/changes/dark-mode/*.png`                    | Output: 4 screenshots (dashboard × light/dark, pipeline × light/dark)   |
-
-## Steps
+## Order of work
 
 ### Phase 1 — CSS tokens & theme infrastructure
 
-1. Add `[data-theme="dark"]` overrides to `index.css` (light `:root` untouched).
-2. Create `frontend/src/lib/theme.ts` with hydration + persistence.
-3. Wire `Layout.tsx`: read theme on mount, apply `data-theme`, render `ThemeToggle` in navbar.
+1. Add `[data-theme="dark"]` overrides to `index.css`; keep `:root` light mode untouched.
+2. Create `frontend/src/lib/theme.ts` with hydration + persistence (reads `localStorage` on mount, writes back on toggle).
+3. Wire `Layout.tsx`: read theme on mount, apply `data-theme` to `<html>` before first paint, render `ThemeToggle` in the navbar.
 
 ### Phase 2 — Migrate inline colors to tokens
 
-Replace every hard-coded color in the affected pages/components above with `var(--*)`, verified against light mode remaining unchanged.
+4. Replace every hard-coded color in `DataTable.tsx`, `ConfirmDeleteDialog.tsx`, `ActivityTimeline.tsx`, `ActivityForm.tsx` with `var(--*)` tokens.
+5. Replace every hard-coded color in `DashboardPage.tsx`, `PipelinePage.tsx`, `OrganizationsPage.tsx`, `ContactsPage.tsx`, `DealsPage.tsx` with `var(--*)` tokens, including recharts `stroke`/`fill` and badge surfaces.
+6. Verify light mode remains visually unchanged (compare against current screenshots; `:root` untouched).
 
 ### Phase 3 — E2E test + screenshots
 
-4. Add a dark-mode e2e test in `e2e/crm.spec.ts`: open dashboard, click toggle, verify dark applied, reload, verify still dark; toggle back to light, reload, verify light.
-5. Produce 4 screenshots (dashboard light/dark, pipeline light/dark) via Playwright at 1280×800 into `docs/changes/dark-mode/`.
+7. Add a dark-mode e2e test in `e2e/crm.spec.ts`: open dashboard, click toggle, verify `data-theme="dark"` applied, reload, verify still dark; toggle back to light, reload, verify light. Repeat on `/pipeline`. Assert the toggle appears on every page and there are no console errors in either mode.
+8. Produce 4 screenshots (dashboard × light/dark, pipeline × light/dark) via Playwright at 1280×800 into `docs/changes/dark-mode/`.
 
 ### Phase 4 — Verify
 
-6. `npm run check` passes (Prettier, ESLint, tsc, ruff, ty, gitleaks, pytest, vitest, playwright).
-7. Confirm light mode visually unchanged (compare to current screenshots).
+9. `npm run check` passes (Prettier, ESLint, tsc, ruff format/check, ty, gitleaks, pytest, vitest, playwright).
+10. Confirm light mode visually unchanged apart from the toggle; dark mode text meets the same contrast rules as light mode; charts, dialogs and messages follow the mode.
 
-## Verification (success criteria)
-
-1. `npm run check` passes.
-2. New e2e test proves toggle works and is remembered after a reload.
-3. Screenshots of dashboard and pipeline in both modes saved in `docs/changes/dark-mode/`.
-
-## Risks & mitigations
+## Risks
 
 - **Inline style specificity** may override CSS variables. Mitigation: replace all inline color styles, not just the obvious ones.
-- **recharts Tooltip/Legend** internal colors may not respect theme. Mitigation: inspect via screenshots; tone down only over-strong accent colors.
+- **recharts Tooltip/Legend** internal colors may not respect the theme. Mitigation: inspect via screenshots; tone down only over-strong accent colors, no second accent palette.
 - **FOUC (flash of wrong theme)** on load. Mitigation: read `localStorage` synchronously in `Layout` before first paint and apply `data-theme` immediately.
-- **Light mode regression**: keep `:root` untouched and add dark-only overrides so light mode is byte-identical in CSS output.
+- **Light mode regression**: keep `:root` untouched and add dark-only overrides so light mode output is identical to today apart from the toggle.
 
-## Out of scope (per intent)
+## Proof
 
-- Following device `prefers-color-scheme`.
-- Phone layout.
-- New dependencies.
+**Unit tests (Vitest, frontend):**
 
----
+- `lib/theme.ts`: reads `localStorage` key `theme` on mount, defaults to `light`, writes the chosen value back on toggle, exposes current theme + setter.
+- Components render with `var(--*)` tokens: `DataTable`, `ConfirmDeleteDialog`, `ActivityTimeline`, `ActivityForm` surface/ink colors follow the active theme.
+- Pages (`DashboardPage`, `PipelinePage`, `OrganizationsPage`, `ContactsPage`, `DealsPage`) use theme tokens for backgrounds, borders, text, badges; recharts chart strokes/fills reuse accent colors and tone down only over-strong ones in dark mode.
 
-Upon your confirmation, I will start Phase 1.
+**End-to-end tests (Playwright):**
+
+- New dark-mode test in `e2e/crm.spec.ts`: open dashboard, click the toggle, verify `data-theme="dark"` on `<html>`, reload the page, verify the choice is still dark; toggle back to light, reload, verify light. Repeat on `/pipeline`.
+- The toggle appears on every page; no browser console errors in either mode.
+- 4 screenshots captured at 1280×800 (dashboard light/dark, pipeline light/dark) and saved to `docs/changes/dark-mode/`.
+
+**Repository checks:**
+
+- `npm run check` passes: Prettier, ESLint, tsc, ruff format/check, ty, gitleaks, pytest, vitest, playwright.
