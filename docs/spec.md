@@ -35,7 +35,9 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 
 ### Look and feel
 
-The look follows Accountable's brand guidelines, which take priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen.
+The look follows Accountable's brand guidelines, which take priority over any general design guidance. The app is designed for a laptop or desktop screen.
+
+It has two display modes, light mode and dark mode, switchable with a toggle on every page (the toggle lives in the shared navbar `Layout.tsx`). Light mode is the default and is unchanged apart from the toggle. The app remembers the choice in `localStorage` (key `theme`, value `light` or `dark`) and applies it to `<html>` on load. Light mode looks exactly as it does today; dark mode uses its own set of color tokens (`--bg`, `--card`, `--ink`, `--ink-soft`, `--muted`, `--line`, `--shadow`, plus badge surfaces and row-hover/table-border colors) drawn from the brand palette: page background `#04232E`, black panels and cards, and Sea Mist `#CDD8DB` as ink on dark backgrounds. Charts, dialogs and messages follow the mode too.
 
 ### Affected users and systems
 
@@ -48,7 +50,10 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - One documented command resets the data to the sample data, to start again from scratch.
-- Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+- Not in the MVP: sign-in, user accounts or several users; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; following the device's own dark mode setting.
+- The app has two display modes, light mode and dark mode, switchable with a toggle on every page. Light mode stays the default and looks pixel-identical to today apart from the toggle; the choice is remembered after a reload.
+- Colors live in one place as CSS tokens (`--bg`, `--card`, `--ink`, `--ink-soft`, `--muted`, `--line`, `--shadow`, plus badge surfaces and row-hover/table-border colors), with no scattered overrides; dark mode is a `[data-theme="dark"]` override set on `<html>`, keeping `:root` light mode untouched.
+- Text in dark mode meets the same contrast rules as light mode. Charts, dialogs and messages follow the mode too.
 - Starting the app with `npm run dev` prints the URL in the terminal and does not open a browser automatically.
 
 ## 4. Success criteria
@@ -60,7 +65,8 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
-8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+8. The theme toggle appears on every page; switching to dark mode and reloading keeps the choice, and light mode still looks exactly as it does today apart from the toggle. Text in dark mode meets the same contrast rules as light mode.
+9. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, in both modes, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
 
 ## 5. Design
 
@@ -76,6 +82,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 Tables:
 
 **organizations**
+
 - id (PK, integer)
 - name (text, not null)
 - website (text, nullable)
@@ -84,6 +91,7 @@ Tables:
 - created_at, updated_at (timestamps)
 
 **contacts**
+
 - id (PK, integer)
 - name (text, not null)
 - email (text, nullable)
@@ -94,6 +102,7 @@ Tables:
 - created_at, updated_at
 
 **deals**
+
 - id (PK, integer)
 - name (text, not null)
 - organization_id (FK → organizations.id, nullable; set null on org delete)
@@ -108,6 +117,7 @@ Tables:
 - created_at, updated_at
 
 **activities**
+
 - id (PK, integer)
 - type (text, not null: note / call / email)
 - contact_id (FK → contacts.id, nullable)
@@ -119,22 +129,26 @@ Tables:
 - created_at, updated_at
 
 **stage_defaults** (configuration, seeded)
+
 - stage (PK, text)
 - probability (integer, not null)
 
 Relationships & deletion semantics:
+
 - organization deleted → contacts.organization_id = NULL, deals.organization_id = NULL (confirmation lists counts first)
 - contact deleted → deals.contact_id = NULL, activities.contact_id = NULL (confirmation lists counts first)
 - deal deleted → activities.deal_id = NULL
 - activity deleted → nothing else affected
 
 Deal stage move:
+
 - deal.stage = new stage
 - deal.probability = stage_defaults[new stage].probability; probability_is_default = true
 - Unless the request explicitly sets probability, in which case probability_is_default = false and it is kept until the next stage change.
 - Insert an activity row automatically: "Moved from <old> to <new>".
 
 Pipeline card order:
+
 - deals.ord is scoped to (stage). Moving a card between columns updates stage + ord; moving within a column updates ord only. The backend exposes a reorder endpoint accepting an ordered list of deal ids per column.
 
 ### API design
@@ -142,6 +156,7 @@ Pipeline card order:
 All endpoints return JSON. Base path `/api`.
 
 Organizations:
+
 - `GET /api/organizations` — list (search `q`, sort `sort`/`dir`)
 - `POST /api/organizations` — create
 - `GET /api/organizations/:id` — detail (includes contacts + deals)
@@ -149,6 +164,7 @@ Organizations:
 - `DELETE /api/organizations/:id` — confirm-first; response includes `affected: { contacts: n, deals: m }`; on confirm, nulls links
 
 Contacts:
+
 - `GET /api/contacts` — list (search `q`, status filter, sort)
 - `POST /api/contacts` — create
 - `GET /api/contacts/:id` — detail (organization + activities timeline)
@@ -156,6 +172,7 @@ Contacts:
 - `DELETE /api/contacts/:id` — confirm-first; affected counts
 
 Deals:
+
 - `GET /api/deals` — list (search, stage filter, sort)
 - `POST /api/deals` — create
 - `GET /api/deals/:id` — detail (organization, contact, timeline)
@@ -164,15 +181,18 @@ Deals:
 - `POST /api/deals/reorder` — body: `{ stage: [dealId, ...] }` per column; persists ord
 
 Activities:
+
 - `GET /api/activities?contact_id=...&deal_id=...` — timeline, newest first
 - `POST /api/activities` — create (from contact or deal page)
 - `PATCH /api/activities/:id` — update (incl. done flag)
 - `DELETE /api/activities/:id` — delete
 
 Dashboard:
+
 - `GET /api/dashboard` — KPIs + chart data + recent activity + upcoming/overdue follow-ups + funnel by stage
 
 Seed:
+
 - `POST /api/seed` (or CLI) — reset to sample data
 
 Sample data: organizations across several industries; contacts at every status; deals at every stage (won/lost in past months, expected to close in coming months, a few late); activities with follow-ups due soon and overdue.
@@ -180,6 +200,7 @@ Sample data: organizations across several industries; contacts at every status; 
 ### Frontend design
 
 Pages (React Router):
+
 - `/` Dashboard (landing)
 - `/organizations` — table + add
 - `/organizations/:id` — detail (contacts + deals)
@@ -190,6 +211,7 @@ Pages (React Router):
 - `/pipeline` — Kanban board, one column per stage, drag-and-drop
 
 Shared components:
+
 - DataTable: search box, sortable headings, add button, per-row edit/delete with confirmation dialog
 - ConfirmDeleteDialog: lists affected linked records
 - ActivityTimeline: newest first, includes stage-change entries
@@ -197,12 +219,15 @@ Shared components:
 - Brand primitives: panels (rounded, no outline), buttons, inputs, badges for status/stage, currency formatter
 
 Brand application (from `brand` skill):
+
 - **Fonts:** Instrument Sans (headings + body), Instrument Serif (accent/tagline), JetBrains Mono (code, numbers, identifiers — e.g., money values, IDs)
 - **Colors (light mode):** page background `#F0F4F5`; panels/cards white; Midnight `#073B4C` for ink; Sea Green `#06D6A0`, Marigold `#FFC145`, Coral `#F78C6B` for side-by-side accents (pipeline stages, chart series); Cerulean `#118AB2` fourth; Raspberry `#EF476F` for alerts/overdue. Darkened variants of Sea Green/Marigold for headings/body on light backgrounds.
+- **Colors (dark mode):** page background `#04232E`; panels/cards black; Sea Mist `#CDD8DB` as ink on dark backgrounds. Sea Green/Marigold/Coral lightened for headings and body copy on dark backgrounds; accent colors reused directly in charts and badges, with only over-strong ones toned down. No second accent palette.
 - **Surfaces:** rounded panels, no outline; avoid single-edge borders and top-of-page single-line borders; avoid gradient over-use.
 - **Tone:** plain business English, short labels, no jargon, no exclamation marks; money always with currency (USD).
+- **Theme mechanism:** `localStorage` key `theme` (`light` | `dark`), applied as `data-theme="light"|"dark"` on `<html>` on load; a toggle in the shared navbar (`Layout.tsx`) appears on every page and writes the choice back on toggle. Light mode is the default and unchanged apart from the toggle.
 
-Charts (mature library, not hand-rolled): line chart (revenue won over months), bar chart (deals won by month or funnel), pipeline visual (kanban board itself is the pipeline visual; optionally a funnel by stage).
+Charts (mature library, not hand-rolled): line chart (revenue won over months), bar chart (deals won by month or funnel), pipeline visual (kanban board itself is the pipeline visual; optionally a funnel by stage). Chart strokes/fills reuse the accent colors; in dark mode only over-strong ones are toned down via theme-aware tokens.
 
 Drag-and-drop: mature library (e.g., @dnd-kit or similar), not hand-rolled; board + column totals update immediately on move; order persisted via `/api/deals/reorder`.
 
@@ -220,17 +245,17 @@ Drag-and-drop: mature library (e.g., @dnd-kit or similar), not hand-rolled; boar
 
 ## 6. Tech stack & commands
 
-| Layer | Choice |
-|-------|--------|
-| Frontend | React + TypeScript + Vite, `frontend/` |
-| Backend | FastAPI + Python 3.12, `backend/`, `uv` |
-| Database | SQLite, SQLAlchemy Core, no raw SQL |
-| Styling | Follows `brand` skill; light mode only |
-| Charts | Popular well-supported chart library |
-| Drag-and-drop | Popular well-supported library |
-| Tests | Vitest (frontend), pytest (backend), Playwright (e2e) |
-| Commands (root `package.json`) | `npm run dev`, `npm test`, `npm run seed` |
+| Layer                          | Choice                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Frontend                       | React + TypeScript + Vite, `frontend/`                                                            |
+| Backend                        | FastAPI + Python 3.12, `backend/`, `uv`                                                           |
+| Database                       | SQLite, SQLAlchemy Core, no raw SQL                                                               |
+| Styling                        | Follows `brand` skill; light mode default + dark mode via CSS tokens and `data-theme` on `<html>` |
+| Charts                         | Popular well-supported chart library                                                              |
+| Drag-and-drop                  | Popular well-supported library                                                                    |
+| Tests                          | Vitest (frontend), pytest (backend), Playwright (e2e)                                             |
+| Commands (root `package.json`) | `npm run dev`, `npm test`, `npm run seed`                                                         |
 
 ## 7. Out of scope (not in MVP)
 
-Sign-in / user accounts / multi-user; dark mode; phone layout; AI features; email/calendar/phone integrations; currencies other than USD; reports beyond the dashboard; tags or custom fields; changing pipeline stages; import/export; audit trail of who did what.
+Sign-in / user accounts / multi-user; phone layout; AI features; email/calendar/phone integrations; currencies other than USD; reports beyond the dashboard; tags or custom fields; changing pipeline stages; import/export; audit trail of who did what; following the device's own dark mode setting.
