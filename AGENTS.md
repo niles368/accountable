@@ -22,3 +22,4 @@ Before merging to `main` at Deploy, run `docs/IMPROVE.md` after the review fixes
 - `npm run check` — run lint/format/type/secret/unit-test checks (Prettier, ESLint, tsc, ruff format/check, ty, gitleaks, npm test with coverage); fails if any check fails
 - `npm run check:quick` — same as `npm run check` without the end-to-end tests
 - `npm run format` — fix formatting (Prettier for frontend, ruff format for backend)
+- `npm run format:scope` — 只格式化本次變更相關檔案，避免 `npx prettier --write` 連帶重格式化無關檔案產生不必要的 diff；執行 `npm run format` 後請檢查 `git diff` 並還原無關檔案。
