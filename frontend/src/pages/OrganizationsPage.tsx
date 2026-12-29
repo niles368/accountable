@@ -433,7 +433,7 @@ export function OrganizationDetailPage() {
               style={{
                 fontSize: '1rem',
                 marginBottom: 12,
-                color: '#6b7a82',
+                color: 'var(--muted)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
               }}
@@ -441,18 +441,18 @@ export function OrganizationDetailPage() {
               Contacts ({contacts.length})
             </h2>
             {contacts.length === 0 ? (
-              <p style={{ color: '#6b7a82' }}>No contacts yet.</p>
+              <p style={{ color: 'var(--muted)' }}>No contacts yet.</p>
             ) : (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {contacts.map((c) => (
-                  <li key={c.id} style={{ padding: 10, borderBottom: '1px solid #f0f4f6' }}>
+                  <li key={c.id} style={{ padding: 10, borderBottom: '1px solid var(--line)' }}>
                     <Link
                       to={`/contacts/${c.id}`}
                       style={{ color: 'var(--ink)', fontWeight: 600, textDecoration: 'none' }}
                     >
                       {c.name}
                     </Link>
-                    <div className="small" style={{ color: '#6b7a82' }}>
+                    <div className="small" style={{ color: 'var(--muted)' }}>
                       {c.job_title ?? ''} ·{' '}
                       <span
                         className={`badge badge-${c.status}`}
@@ -473,7 +473,7 @@ export function OrganizationDetailPage() {
               style={{
                 fontSize: '1rem',
                 marginBottom: 12,
-                color: '#6b7a82',
+                color: 'var(--muted)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
               }}
@@ -481,18 +481,18 @@ export function OrganizationDetailPage() {
               Deals ({orgDeals.length})
             </h2>
             {orgDeals.length === 0 ? (
-              <p style={{ color: '#6b7a82' }}>No deals yet.</p>
+              <p style={{ color: 'var(--muted)' }}>No deals yet.</p>
             ) : (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {orgDeals.map((d) => (
-                  <li key={d.id} style={{ padding: 10, borderBottom: '1px solid #f0f4f6' }}>
+                  <li key={d.id} style={{ padding: 10, borderBottom: '1px solid var(--line)' }}>
                     <Link
                       to={`/deals/${d.id}`}
                       style={{ color: 'var(--ink)', fontWeight: 600, textDecoration: 'none' }}
                     >
                       {d.name}
                     </Link>
-                    <div className="small" style={{ color: '#6b7a82' }}>
+                    <div className="small" style={{ color: 'var(--muted)' }}>
                       <span
                         className={`badge badge-${d.stage.toLowerCase()}`}
                         style={{ marginRight: 6, fontSize: '0.75rem' }}

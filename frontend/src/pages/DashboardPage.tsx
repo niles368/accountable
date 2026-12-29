@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { formatUSD } from '../lib/currency';
+import { useTheme, type Theme } from '../lib/theme';
 import { DashboardData, DashboardActivity } from '../lib/api';
 import {
   ResponsiveContainer,
@@ -15,6 +16,9 @@ import {
   Cell,
 } from 'recharts';
 
+// Chart accent colors reuse the light-mode palette directly; in dark mode only
+// the over-strong (dark) accents are lightened so they stay readable on the
+// dark background. No second accent palette.
 const STAGE_COLORS: Record<string, string> = {
   New: '#1f4e65',
   Qualified: '#b98400',
@@ -24,13 +28,25 @@ const STAGE_COLORS: Record<string, string> = {
   Lost: '#c25c33',
 };
 
+const DARK_STAGE_COLORS: Record<string, string> = {
+  New: '#4d8fa8',
+  Qualified: '#e3b34a',
+  Proposal: '#e3b34a',
+  Negotiation: '#e08467',
+  Won: '#4cc393',
+  Lost: '#e08467',
+};
+
+const stageColor = (theme: Theme, stage: string) =>
+  theme === 'dark' ? (DARK_STAGE_COLORS[stage] ?? '#6b7a82') : (STAGE_COLORS[stage] ?? '#6b7a82');
+
 function Kpi(props: { title: string; value: string; subtitle: string }) {
   return (
     <div className="card" style={{ padding: 16 }}>
       <p
         className="small"
         style={{
-          color: '#6b7a82',
+          color: 'var(--muted)',
           textTransform: 'uppercase',
           letterSpacing: '0.05em',
           marginBottom: 6,
@@ -48,7 +64,7 @@ function Kpi(props: { title: string; value: string; subtitle: string }) {
       >
         {props.value}
       </div>
-      <p className="small" style={{ color: '#6b7a82' }}>
+      <p className="small" style={{ color: 'var(--muted)' }}>
         {props.subtitle}
       </p>
     </div>
@@ -58,6 +74,7 @@ function Kpi(props: { title: string; value: string; subtitle: string }) {
 export function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(false);
+  const theme = useTheme();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -126,7 +143,7 @@ export function DashboardPage() {
               style={{
                 fontSize: '1rem',
                 marginBottom: 12,
-                color: '#6b7a82',
+                color: 'var(--muted)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
               }}
@@ -143,13 +160,13 @@ export function DashboardPage() {
                   <Line
                     type="monotone"
                     dataKey="revenue_cents"
-                    stroke="#037a52"
+                    stroke={stageColor(theme, 'Won')}
                     strokeWidth={2}
                     dot={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
-              <div className="small" style={{ color: '#6b7a82', marginTop: 6 }}>
+              <div className="small" style={{ color: 'var(--muted)', marginTop: 6 }}>
                 Values in USD.
               </div>
             </div>
@@ -161,7 +178,7 @@ export function DashboardPage() {
               style={{
                 fontSize: '1rem',
                 marginBottom: 12,
-                color: '#6b7a82',
+                color: 'var(--muted)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
               }}
@@ -176,12 +193,12 @@ export function DashboardPage() {
                   <YAxis />
                   <Bar dataKey="value_cents" radius={[4, 4, 0, 0]}>
                     {data.funnel.map((entry) => (
-                      <Cell key={entry.stage} fill={STAGE_COLORS[entry.stage] ?? '#6b7a82'} />
+                      <Cell key={entry.stage} fill={stageColor(theme, entry.stage)} />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
-              <div className="small" style={{ color: '#6b7a82', marginTop: 6 }}>
+              <div className="small" style={{ color: 'var(--muted)', marginTop: 6 }}>
                 Total deal value by stage.
               </div>
             </div>
@@ -196,7 +213,7 @@ export function DashboardPage() {
               style={{
                 fontSize: '1rem',
                 marginBottom: 12,
-                color: '#6b7a82',
+                color: 'var(--muted)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
               }}
@@ -204,18 +221,18 @@ export function DashboardPage() {
               Recent activity
             </h2>
             {recent.length === 0 ? (
-              <p style={{ color: '#6b7a82' }}>No activity yet.</p>
+              <p style={{ color: 'var(--muted)' }}>No activity yet.</p>
             ) : (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {recent.slice(0, 10).map((a: DashboardActivity) => (
-                  <li key={a.id} style={{ padding: 10, borderBottom: '1px solid #f0f4f6' }}>
+                  <li key={a.id} style={{ padding: 10, borderBottom: '1px solid var(--line)' }}>
                     <span
                       className={`badge badge-${a.type}`}
                       style={{ marginRight: 8, fontSize: '0.75rem' }}
                     >
                       {a.type}
                     </span>
-                    <p style={{ margin: 0, color: '#33505a' }}>{a.description}</p>
+                    <p style={{ margin: 0, color: 'var(--ink-soft)' }}>{a.description}</p>
                     <span className="small mono">{new Date(a.happened_at).toLocaleString()}</span>
                   </li>
                 ))}
@@ -229,7 +246,7 @@ export function DashboardPage() {
               style={{
                 fontSize: '1rem',
                 marginBottom: 12,
-                color: '#6b7a82',
+                color: 'var(--muted)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
               }}
@@ -240,12 +257,12 @@ export function DashboardPage() {
               <div>
                 <h3 style={{ fontSize: '0.9rem', color: '#b98400', marginBottom: 8 }}>Upcoming</h3>
                 {upcoming.length === 0 ? (
-                  <p style={{ color: '#6b7a82', fontSize: '0.9rem' }}>None coming up.</p>
+                  <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>None coming up.</p>
                 ) : (
                   <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                     {upcoming.map((a: DashboardActivity) => (
-                      <li key={a.id} style={{ padding: 8, borderBottom: '1px solid #f0f4f6' }}>
-                        <p style={{ margin: 0, color: '#33505a' }}>{a.description}</p>
+                      <li key={a.id} style={{ padding: 8, borderBottom: '1px solid var(--line)' }}>
+                        <p style={{ margin: 0, color: 'var(--ink-soft)' }}>{a.description}</p>
                         <span className="small mono">
                           Follow-up{' '}
                           {a.follow_up_date ? new Date(a.follow_up_date).toLocaleDateString() : '—'}
@@ -258,12 +275,12 @@ export function DashboardPage() {
               <div>
                 <h3 style={{ fontSize: '0.9rem', color: '#c25c33', marginBottom: 8 }}>Overdue</h3>
                 {overdue.length === 0 ? (
-                  <p style={{ color: '#6b7a82', fontSize: '0.9rem' }}>None overdue.</p>
+                  <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>None overdue.</p>
                 ) : (
                   <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                     {overdue.map((a: DashboardActivity) => (
-                      <li key={a.id} style={{ padding: 8, borderBottom: '1px solid #f0f4f6' }}>
-                        <p style={{ margin: 0, color: '#33505a' }}>{a.description}</p>
+                      <li key={a.id} style={{ padding: 8, borderBottom: '1px solid var(--line)' }}>
+                        <p style={{ margin: 0, color: 'var(--ink-soft)' }}>{a.description}</p>
                         <span className="small text-raspberry">
                           Overdue since{' '}
                           {a.follow_up_date ? new Date(a.follow_up_date).toLocaleDateString() : '—'}

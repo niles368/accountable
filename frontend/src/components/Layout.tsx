@@ -1,6 +1,24 @@
 import { Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { getTheme, initTheme, setTheme as persistTheme, subscribe, type Theme } from '../lib/theme';
 
 export function Layout() {
+  const [theme, setTheme] = useState<Theme>(() => getTheme());
+
+  // Read the persisted theme on mount and apply it to <html> immediately.
+  useEffect(() => {
+    setTheme(initTheme());
+  }, []);
+
+  // Re-render whenever the theme is toggled from anywhere in the app.
+  useEffect(() => {
+    return subscribe(setTheme);
+  }, []);
+
+  const toggleTheme = () => {
+    persistTheme(theme === 'light' ? 'dark' : 'light');
+  };
+
   return (
     <div className="shell">
       <nav className="navbar">
@@ -16,6 +34,13 @@ export function Layout() {
             <NavLink to="/contacts">Contacts</NavLink>
             <NavLink to="/deals">Deals</NavLink>
             <NavLink to="/pipeline">Pipeline</NavLink>
+            <button
+              className="btn btn-sm btn-outline"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            >
+              {theme === 'light' ? '🌙' : '☀️'}
+            </button>
           </div>
         </div>
       </nav>

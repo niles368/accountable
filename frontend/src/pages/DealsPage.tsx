@@ -344,9 +344,9 @@ export function DealsPage() {
           onChange={(e) => setStageFilter(e.target.value)}
           style={{
             padding: '8px 12px',
-            border: '1px solid #d7dde2',
+            border: '1px solid var(--line)',
             borderRadius: 10,
-            background: '#fff',
+            background: 'var(--card)',
           }}
         >
           <option value="all">All stages</option>
@@ -594,7 +594,7 @@ export function DealDetailPage() {
       {stageDropdownOpen && (
         <div className="card" style={{ display: 'inline-block', marginTop: 8 }}>
           <div className="card-body" style={{ padding: 12 }}>
-            <div className="small" style={{ color: '#6b7a82', marginBottom: 8 }}>
+            <div className="small" style={{ color: 'var(--muted)', marginBottom: 8 }}>
               Move to stage (probability updates automatically)
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

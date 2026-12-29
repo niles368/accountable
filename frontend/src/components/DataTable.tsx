@@ -95,7 +95,7 @@ export function DataTable<T>({
                 <tr>
                   <td
                     colSpan={columns.length + 1}
-                    style={{ textAlign: 'center', color: '#6b7a82', padding: 32 }}
+                    style={{ textAlign: 'center', color: 'var(--muted)', padding: 32 }}
                   >
                     {emptyMessage}
                   </td>

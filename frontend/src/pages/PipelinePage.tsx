@@ -30,8 +30,8 @@ function DealCard({
       onDragStart={(e) => onDragStart(e, deal.id)}
       onDragEnd={onDragEnd}
       style={{
-        background: '#fff',
-        border: '1px solid #d7dde2',
+        background: 'var(--card)',
+        border: '1px solid var(--line)',
         borderRadius: 10,
         padding: 10,
         marginBottom: 8,
@@ -53,7 +53,7 @@ function DealCard({
       >
         <span className="money small">{formatUSD(deal.value_cents)}</span>
       </div>
-      <div className="small" style={{ color: '#6b7a82' }}>
+      <div className="small" style={{ color: 'var(--muted)' }}>
         {deal.expected_close_date ? (
           <span>
             Expected {new Date(deal.expected_close_date).toLocaleDateString()}
@@ -112,7 +112,7 @@ function PipelineColumn({
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
             <span className={`badge badge-${stage.toLowerCase()}`}>{stage}</span>
             <span className="small mono">{formatUSD(value)}</span>
-            <span className="small" style={{ color: '#6b7a82' }}>
+            <span className="small" style={{ color: 'var(--muted)' }}>
               · expected {formatUSD(expected)}
             </span>
           </div>
@@ -142,7 +142,7 @@ function PipelineColumn({
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   style={{
                     padding: '6px 10px',
-                    border: '1px solid #d7dde2',
+                    border: '1px solid var(--line)',
                     borderRadius: 8,
                     fontSize: '0.95rem',
                   }}
@@ -156,7 +156,7 @@ function PipelineColumn({
                     onChange={(e) => setForm({ ...form, value_cents: Number(e.target.value) || 0 })}
                     style={{
                       padding: '6px 8px',
-                      border: '1px solid #d7dde2',
+                      border: '1px solid var(--line)',
                       borderRadius: 8,
                       width: 90,
                     }}
@@ -165,7 +165,7 @@ function PipelineColumn({
                     type="date"
                     value={form.expected_close_date}
                     onChange={(e) => setForm({ ...form, expected_close_date: e.target.value })}
-                    style={{ padding: '6px 8px', border: '1px solid #d7dde2', borderRadius: 8 }}
+                    style={{ padding: '6px 8px', border: '1px solid var(--line)', borderRadius: 8 }}
                   />
                   <button
                     className="btn btn-primary"

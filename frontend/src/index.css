@@ -18,6 +18,9 @@
 
   --radius: 14px;
   --shadow: 0 1px 3px rgba(7, 59, 76, 0.08), 0 2px 6px rgba(7, 59, 76, 0.04);
+
+  --row-hover: #f6f9fa;
+  --overlay-bg: rgba(7, 59, 76, 0.18);
 }
 
 * {
@@ -230,7 +233,7 @@ textarea {
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-size: 0.95rem;
 }
@@ -362,7 +365,7 @@ tr:last-child td {
   border-bottom: none;
 }
 tr:hover td {
-  background: #f6f9fa;
+  background: var(--row-hover);
 }
 
 /* Money */
@@ -378,7 +381,7 @@ tr:hover td {
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   font-size: 0.95rem;
 }
 
@@ -405,10 +408,92 @@ tr:hover td {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.18);
+  background: var(--overlay-bg);
   backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 50;
+}
+
+/* Dark mode token overrides. :root (light mode) above is untouched, so light
+   mode stays byte-identical apart from the theme toggle. */
+[data-theme='dark'] {
+  --bg: #04232e;
+  --card: #000000;
+  --ink: #cdd8db;
+  --ink-soft: #9fb3b8;
+  --muted: #6b7a82;
+  --line: #1f2a33;
+  --row-hover: #0c161f;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.45);
+  --overlay-bg: rgba(0, 0, 0, 0.5);
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .navbar {
+    background: var(--card);
+    border-bottom-color: var(--line);
+  }
+
+  .nav a.active,
+  .nav a:hover,
+  .btn-outline:hover:not(:disabled) {
+    background: #0c161f;
+  }
+
+  .brand-accent {
+    color: #4cc393;
+  }
+
+  input,
+  select,
+  textarea {
+    background: var(--card);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  .search {
+    background: var(--card);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  td {
+    border-bottom-color: var(--line);
+  }
+
+  tr:hover td {
+    background: var(--row-hover);
+  }
+
+  .overlay {
+    background: var(--overlay-bg);
+  }
+
+  /* Badge surfaces re-inked for dark backgrounds; accent hues stay. */
+  .badge-new,
+  .badge-lead {
+    background: #0f242e;
+    color: #8fbcc8;
+  }
+  .badge-qualified,
+  .badge-proposal {
+    background: #2a1a00;
+    color: #e3b34a;
+  }
+  .badge-customer,
+  .badge-won {
+    background: #001a14;
+    color: #4cc393;
+  }
+  .badge-negotiation,
+  .badge-lost {
+    background: #2a120c;
+    color: #e08467;
+  }
 }

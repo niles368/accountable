@@ -291,9 +291,9 @@ export function ContactsPage() {
           }
           style={{
             padding: '8px 12px',
-            border: '1px solid #d7dde2',
+            border: '1px solid var(--line)',
             borderRadius: 10,
-            background: '#fff',
+            background: 'var(--card)',
           }}
         >
           <option value="all">All statuses</option>

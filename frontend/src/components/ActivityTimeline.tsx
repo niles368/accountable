@@ -19,7 +19,7 @@ export function ActivityTimeline({ activities }: { activities: Activity[] }) {
           style={{
             fontSize: '1rem',
             marginBottom: 14,
-            color: '#6b7a82',
+            color: 'var(--muted)',
             textTransform: 'uppercase',
             letterSpacing: '0.05em',
           }}
@@ -27,7 +27,7 @@ export function ActivityTimeline({ activities }: { activities: Activity[] }) {
           Timeline
         </h2>
         {ordered.length === 0 ? (
-          <p style={{ color: '#6b7a82', fontSize: '0.95rem' }}>No activity yet.</p>
+          <p style={{ color: 'var(--muted)', fontSize: '0.95rem' }}>No activity yet.</p>
         ) : (
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {ordered.map((a) => {
@@ -39,7 +39,7 @@ export function ActivityTimeline({ activities }: { activities: Activity[] }) {
                 <li
                   key={a.id}
                   style={{
-                    borderLeft: '3px solid #eef2f4',
+                    borderLeft: '3px solid var(--line)',
                     paddingLeft: 12,
                     marginBottom: 14,
                     position: 'relative',
@@ -69,12 +69,12 @@ export function ActivityTimeline({ activities }: { activities: Activity[] }) {
                       </span>
                     )}
                     {a.done && (
-                      <span className="small" style={{ color: '#037a52' }}>
+                      <span className="small" style={{ color: 'var(--sea-dark)' }}>
                         Done
                       </span>
                     )}
                   </div>
-                  <p style={{ margin: 0, color: '#33505a' }}>{a.description}</p>
+                  <p style={{ margin: 0, color: 'var(--ink-soft)' }}>{a.description}</p>
                 </li>
               );
             })}
