@@ -8,7 +8,6 @@ or sorted is a spreadsheet that lies.
 
 from __future__ import annotations
 
-
 from fastapi.testclient import TestClient
 
 

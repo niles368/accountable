@@ -12,6 +12,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+Before merging to `main` at Deploy, run `docs/IMPROVE.md` after the review fixes are complete.
+
 ## Commands (repo root)
 
 - `npm run dev` — start backend (uvicorn) + frontend (vite) together; backend URL printed, browser not opened automatically
